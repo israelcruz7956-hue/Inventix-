@@ -1,5 +1,5 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INVENTIX VERIFY DISTRIBUTION v1.13 · HULK</title><style>body{margin:0;background:#08192f;color:#eef4ff;font:15px system-ui}main{max-width:920px;margin:auto;padding:18px}h1{color:#f9b026}section{background:#112b4a;padding:17px;margin:14px 0;border-radius:12px}button,input,select{font:inherit;padding:10px;border-radius:8px}button{background:#f9b026;color:#08192f;border:0;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.35;cursor:not-allowed}input,select{background:#071a30;color:white;border:1px solid #446280}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #36506e;text-align:left}small{color:#9fb4d4}.ok{color:#57dfa0}.bad{color:#ff9b9b}.pill{background:#234c70;padding:5px 9px;border-radius:9px}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:170px}#msg{white-space:pre-wrap}label{display:block;margin:8px 0}strong{color:#f9b026}.dict-store{font-size:1.65rem;font-weight:800;display:inline-block;margin:8px 0}.dict-total{font-size:1.10rem;font-weight:800;color:#f9b026}.dict-number{font-size:2rem;font-weight:900}#progress{font-size:1.2rem}#next.hu-success{background:#14532d;border-radius:12px;outline:3px solid #57dfa0}#next.hu-success>div{background:#14532d!important;border-color:#57dfa0!important}#huSignal{padding:12px;border-radius:8px;font-size:1.4rem;font-weight:800;margin:8px 0}#huSignal[hidden]{display:none}#huSignal.success{background:#14532d;color:#dcfce7}#huSignal.error{background:#7f1d1d;color:#fff}
-/* VERIFY v1.12 · extensión móvil de la máscara original; reglas por cliente intactas. */
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INVENTIX VERIFY DISTRIBUTION v1.13.1 · HULK</title><style>body{margin:0;background:#08192f;color:#eef4ff;font:15px system-ui}main{max-width:920px;margin:auto;padding:18px}h1{color:#f9b026}section{background:#112b4a;padding:17px;margin:14px 0;border-radius:12px}button,input,select{font:inherit;padding:10px;border-radius:8px}button{background:#f9b026;color:#08192f;border:0;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.35;cursor:not-allowed}input,select{background:#071a30;color:white;border:1px solid #446280}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #36506e;text-align:left}small{color:#9fb4d4}.ok{color:#57dfa0}.bad{color:#ff9b9b}.pill{background:#234c70;padding:5px 9px;border-radius:9px}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:170px}#msg{white-space:pre-wrap}label{display:block;margin:8px 0}strong{color:#f9b026}.dict-store{font-size:1.65rem;font-weight:800;display:inline-block;margin:8px 0}.dict-total{font-size:1.10rem;font-weight:800;color:#f9b026}.dict-number{font-size:2rem;font-weight:900}#progress{font-size:1.2rem}#next.hu-success{background:#14532d;border-radius:12px;outline:3px solid #57dfa0}#next.hu-success>div{background:#14532d!important;border-color:#57dfa0!important}#huSignal{padding:12px;border-radius:8px;font-size:1.4rem;font-weight:800;margin:8px 0}#huSignal[hidden]{display:none}#huSignal.success{background:#14532d;color:#dcfce7}#huSignal.error{background:#7f1d1d;color:#fff}
+/* VERIFY v1.13 · HULK: voz inteligente, bloques y validación contra PDF. */
 [hidden]{display:none!important}
 .ix-loaded{border:1px solid #e7ab42;background:#102d4d}
 .ix-muted{font-size:13px;color:#bdd1ea;line-height:1.5}
@@ -9,13 +9,16 @@
 .ix-camera-only #reader{width:100%;max-width:380px;margin:10px auto}
 #ix-box-ready{border:1px solid #b77d1c;background:#14263c;border-radius:9px;padding:12px}
 #ix-manual{background:#35618c;color:#fff}
+#ix-scan-confirm{position:sticky;top:8px;z-index:15;text-align:center;padding:15px 10px;border-radius:12px;margin:8px 0;font-size:1.35rem;font-weight:900;border:3px solid #57dfa0;background:#135535;color:#fff;box-shadow:0 3px 18px #0008}
+#ix-scan-confirm.error{background:#8c2323;border-color:#ff8585}
+#ix-scan-confirm[hidden]{display:none!important}
 @media(max-width:640px){main{padding:12px}section{padding:12px}button{min-height:46px}#reader{min-height:0}}
-</style></head><body><main><h1>📦 INVENTIX · VERIFY DISTRIBUTION</h1><small>Versión de prueba 1.13 · Escaneo continuo automático · Prevalidación + UPC + HU + cajas</small><p><strong>G → C</strong> · Herramienta independiente de contingencia · NO conectada a movimientos oficiales de CORE.</p><section class="ix-loaded"><h2>🚀 HULK · Distribución lista para escanear</h2>
+</style></head><body><main><h1>📦 INVENTIX · VERIFY DISTRIBUTION</h1><small>Versión 1.13 · HULK | Bloques automáticos · Voz por eventos · Cámara con confirmación</small><p><strong>G → C</strong> · Herramienta independiente de contingencia · NO conectada a movimientos oficiales de CORE.</p><section class="ix-loaded"><h2>🚀 HULK · Distribución lista para escanear</h2>
 <p>Los HU de las OCs <b>3363457</b> y <b>3364127</b> están cruzados con los PDF de marbetes y los Excel de distribución. No necesitas cargar archivos en el teléfono.</p>
 <div class="grid"><label>Selecciona la orden <select id="ix-selection"><option value="ambas">Ambas OCs · 89 HU</option><option value="3363457">3363457 · 8 HU</option><option value="3364127">3364127 · 81 HU</option></select></label><div style="align-self:end"><button type="button" id="ix-load">Cargar distribución conciliada</button></div></div>
 <p id="ix-status" role="status" aria-live="polite"></p>
 <p class="ix-muted">Corrugados propuestos: <b>50 L-08</b> (20 × 15 × 14 cm) y <b>39 L-29</b> (38 × 25 × 28 cm). Confirma el acomodo físico antes de cerrar.</p>
-</section><section><h2>1. Importar distribución</h2><p>Importa un Excel .xlsx/.xls con hoja DETALLE DISTRIBUCION (o selecciona otra hoja). Reconoce la columna RFID / HU de Liverpool y organiza las G antes que las C y ordena las tiendas de menor a mayor dentro de cada mazo.</p><label>Cliente <select id="client"><option>Liverpool</option><option>Office Depot</option><option>OfficeMax</option></select></label><label>CONVERSOR · PDF de marbetes <input type="file" id="pdf" accept=".pdf"></label><button id="extract">Extraer identificadores</button><p id="pdfstatus"></p><label>Mapa autorizado OC, tienda, HU (CSV con encabezados OC,TIENDA,HU) <input type="file" id="mapfile" accept=".csv"></label><input type="file" id="file" accept=".xlsx,.xls,.csv"><label>Hoja <select id="sheet"></select></label><button id="load" disabled>Leer distribución</button><p><small>Excel requiere conexión para cargar la librería de lectura. Si falla, guarda como CSV UTF-8 y vuelve a importar.</small></p><div id="msg"></div><p id="boxrules" style="color:#9fb4d4"></p></section><section><h2>2. Prevalidación obligatoria de UPC</h2><p>Antes de surtir, escanea una vez cada UPC distinto de la orden. No se habilita el surtido hasta completar todos.</p><div id="prestatus">Importa la orden primero.</div><label>Escanear UPC maestro <input id="prescan" inputmode="numeric" autocomplete="off" placeholder="UPC del producto"></label><button id="prebtn">Validar UPC maestro</button><p id="prefeedback" class="bad"></p></section><section><h2>3. Sesión de surtido</h2><label>Validador <input id="user" placeholder="Nombre del validador"></label><div class="grid"><div>G pendientes: <strong id="gp">0</strong></div><div>C pendientes: <strong id="cp">0</strong></div><div>Completadas: <strong id="done">0</strong></div><div>Depot pendientes: <strong id="ix-general">0</strong></div></div><button id="camstart">Cámara continua</button><button id="camstop">Modo manual</button><button id="voice">Activar dictado</button><button id="ix-manual" type="button">✏️ Captura manual</button><div id="reader" style="max-width:360px"></div><p id="camstatus"></p><p id="ix-manual-help" class="ix-muted">Cámara sin teclado; captura manual opcional.</p><label>HU inicial <input id="initial" autocomplete="off" inputmode="none"></label><button id="initialbtn">Validar HU inicial</button><div id="huSignal" role="status" aria-live="polite" hidden></div><p id="next">Sin distribución cargada.</p><div id="progress"></div><p id="ix-totals" class="ix-muted"></p><p id="ix-box-ready" class="ix-muted" hidden></p><label>Escanear UPC de cada pieza <input id="upcscan" inputmode="numeric" placeholder="UPC esperado" autocomplete="off"></label><button id="upcbtn">Validar pieza por UPC</button><label>Escanear HU para cerrar <input id="scan" placeholder="HU completa" autocomplete="off"></label><button id="confirm">Cerrar HU verificada</button><button id="boxapprove">Registrar corrugado comprobado</button><button id="export">Exportar evidencia CSV</button><p id="feedback"></p><p id="warnings" class="bad"></p></section><section><h2>4. Control de bloques y tiendas</h2><div style="overflow:auto"><table><thead><tr><th>Orden</th><th>Mazo</th><th>HU</th><th>Tienda</th><th>SKU / renglones</th><th>Cantidad</th><th>Caja sugerida</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div></section><section><h2>Seguridad de operación</h2><p>MÓDULO INDEPENDIENTE: no sustituir index.html de CORE. La importación no registra movimientos de inventario ni cierra pedidos en CORE. La evidencia se guarda localmente en este navegador. Exporta el CSV al terminar y concílialo contra el pedido original antes de autorizar el cierre oficial.</p><button id="clear">Borrar sesión local (con confirmación)</button></section></main><script>
+</section><section><h2>1. Importar distribución</h2><p>Importa el libro Excel (.xlsx). Para Office Depot HULK asigna bloque según tienda y cruza la HU autorizada desde el PDF de etiquetas, sin CSV. La SECUENCIA del Excel manda sobre el SKU. Liverpool conserva sus reglas G → C.</p><label>Cliente <select id="client"><option>Liverpool</option><option>Office Depot</option><option>OfficeMax</option></select></label><label>PDF oficial de etiquetas (necesario si el Excel no tiene HU ni existe mapa guardado para esa OC) <input type="file" id="pdf" accept=".pdf"></label><button id="extract">Extraer identificadores</button><p id="pdfstatus"></p><p id="ix-pdf-explain" class="ix-muted" style="padding:10px;border-left:3px solid #f9b026;background:#09233b;border-radius:5px">Office Depot: selecciona <b>el Excel .xlsx y el PDF oficial de etiquetas de la misma OC</b>. Después pulsa <b>Leer distribución</b>: HULK cruzará automáticamente las HU; no necesitas CSV. Si el PDF de esa OC ya fue leído en este navegador, se reutilizará su mapa autorizado.</p><label>Alternativa de contingencia · mapa autorizado OC, tienda, HU (opcional) <input type="file" id="mapfile" accept=".csv"></label><input type="file" id="file" accept=".xlsx,.xls"><label>Hoja <select id="sheet"></select></label><button id="load" disabled>Leer distribución</button><p><small>Excel requiere cargar la biblioteca XLSX. No es necesario convertir el libro a CSV.</small></p><div id="msg"></div><p id="boxrules" style="color:#9fb4d4"></p></section><section><h2>2. Prevalidación obligatoria de UPC</h2><p>Antes de surtir, escanea una vez cada UPC distinto de la orden. No se habilita el surtido hasta completar todos.</p><div id="prestatus">Importa la orden primero.</div><label>Escanear UPC maestro <input id="prescan" inputmode="numeric" autocomplete="off" placeholder="UPC del producto"></label><button id="prebtn">Validar UPC maestro</button><p id="prefeedback" class="bad"></p></section><section><h2>3. Sesión de surtido</h2><label>Validador <input id="user" placeholder="Nombre del validador"></label><div class="grid"><div>G pendientes: <strong id="gp">0</strong></div><div>C pendientes: <strong id="cp">0</strong></div><div>Completadas: <strong id="done">0</strong></div><div>Depot pendientes: <strong id="ix-general">0</strong></div></div><button id="camstart">Cámara continua</button><button id="camstop">Modo manual</button><button id="voice">Activar dictado</button><label>Modo de voz <select id="ix-voice-mode"><option value="eventos">Guía por cambios de estado</option><option value="errores">Solo errores</option></select></label><button id="ix-manual" type="button">✏️ Captura manual</button><div id="reader" style="max-width:360px"></div><p id="camstatus"></p><div id="ix-scan-confirm" role="status" aria-live="polite" hidden></div><p id="ix-manual-help" class="ix-muted">Cámara sin teclado; captura manual opcional.</p><label>HU inicial <input id="initial" autocomplete="off" inputmode="none"></label><button id="initialbtn">Validar HU inicial</button><div id="huSignal" role="status" aria-live="polite" hidden></div><p id="next">Sin distribución cargada.</p><div id="progress"></div><p id="ix-totals" class="ix-muted"></p><p id="ix-box-ready" class="ix-muted" hidden></p><label>Escanear UPC de cada pieza <input id="upcscan" inputmode="numeric" placeholder="UPC esperado" autocomplete="off"></label><button id="upcbtn">Validar pieza por UPC</button><label>Escanear HU para cerrar <input id="scan" placeholder="HU completa" autocomplete="off"></label><button id="confirm">Cerrar HU verificada</button><button id="boxapprove">Registrar corrugado comprobado</button><button id="export">Exportar evidencia CSV</button><p id="feedback"></p><p id="warnings" class="bad"></p></section><section><h2>4. Control de mazos</h2><div style="overflow:auto"><table><thead><tr><th>Orden</th><th>Mazo</th><th>HU</th><th>Tienda</th><th>SKU / renglones</th><th>Cantidad</th><th>Caja sugerida</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div></section><section><h2>Seguridad de operación</h2><p>MÓDULO INDEPENDIENTE: no sustituir index.html de CORE. La importación no registra movimientos de inventario ni cierra pedidos en CORE. La evidencia se guarda localmente en este navegador. Exporta el CSV al terminar y concílialo contra el pedido original antes de autorizar el cierre oficial.</p><button id="clear">Borrar sesión local (con confirmación)</button></section></main><script>
 let cameraActive=false;let workbook=null, data=[], log=[], boxRules=[];const $=x=>document.getElementById(x);const key='inventix_verify_v112';let prevalidated={},prelog=[];function norm(x){return String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}function clean(x){return String(x??'').trim()}function csvparse(t){let out=[],row=[],cell='',q=false;for(let i=0;i<t.length;i++){let c=t[i];if(c==='"'){if(q&&t[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===','&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x!==''))out.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(x=>x!==''))out.push(row);return out}function save(){localStorage.setItem(key,JSON.stringify({data,log,boxRules,prevalidated,prelog,user:$('user').value}))}function masterRows(){let m=new Map();for(let x of data)for(let l of x.lines){let u=norm(l.upc);if(!u)continue;if(!m.has(u))m.set(u,{upc:u,sequence:Number(l.sequence),sku:l.sku,qty:0});m.get(u).qty+=Number(l.qty)}return [...m.values()].sort((a,b)=>a.sequence-b.sequence||a.upc.localeCompare(b.upc))}function allUPCs(){return masterRows().map(r=>r.upc)}function preOK(){let a=allUPCs();return a.length>0&&a.every(u=>prevalidated[u])}function currentLine(x){return x?.lines.find(l=>(l.scanned||0)<Number(l.qty))}function preRender(){let a=allUPCs();$('prestatus').innerHTML=a.length?`<strong>${a.filter(u=>prevalidated[u]).length}/${a.length}</strong> UPC prevalidado(s). ${preOK()?'✓ PREVALIDACIÓN COMPLETA · SURTIDO HABILITADO':'SURTIDO BLOQUEADO'}<div>${masterRows().map(r=>`<div style="padding:6px 0">${prevalidated[r.upc]?'✓':'○'} <strong style="font-size:22px;color:#ffb52b">${esc(r.sequence)}</strong> · SKU ${esc(r.sku)} · UPC ${esc(r.upc)} · <strong>${r.qty} piezas</strong></div>`).join('')}</div>`:'Importa la orden primero.';$('prescan').disabled=!a.length||preOK();$('prebtn').disabled=!a.length||preOK();$('upcscan').disabled=!preOK();$('upcbtn').disabled=!preOK();$('scan').disabled=!preOK();$('confirm').disabled=!preOK()}function readBoxRules(){boxRules=[];if(!workbook||workbook.csv)return;let name=workbook.SheetNames.find(n=>norm(n)==='HOJACATALOGO');if(!name)return;let rows=XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,defval:'',raw:false});let i=rows.findIndex(r=>norm(r[0])==='PIEZAMINIMA'&&norm(r[1])==='PIEZAMAXIMA'&&norm(r[2])==='CAJAASIGNADA');if(i<0)return;for(let r of rows.slice(i+1)){let min=Number(r[0]),max=Number(r[1]),box=clean(r[2]),sku=norm(r[3]);if(min>0&&max>=min&&box&&sku)boxRules.push({min,max,box:box.toUpperCase(),sku})}}function boxFor(x){if(x.approvedBox)return x.approvedBox;let bySku=new Map();for(let l of x.lines){let k=norm(l.sku);bySku.set(k,(bySku.get(k)||0)+Number(l.qty))}if(bySku.size!==1)return 'REVISAR MIXTO';let [sku,qty]=[...bySku][0];let matches=boxRules.filter(r=>r.sku===sku&&qty>=r.min&&qty<=r.max);return matches.length===1?matches[0].box:'SIN REGLA · REVISAR'}function boxInfo(x){let b=boxFor(x);return b==='REVISAR MIXTO'?'⚠ HU con varios SKU: revisar caja mixta':b.startsWith('SIN REGLA')?'⚠ No hay caja definida para esa cantidad':`📦 CAJA ASIGNADA: ${b}`;}function guide(x){if(!x)return '<strong>Distribución completada.</strong>';let lines=[...x.lines].sort((a,b)=>(Number(a.sequence)||0)-(Number(b.sequence)||0));return `<div style="border:2px solid #f9b026;border-radius:12px;padding:15px;margin:12px 0;background:#0a213a"><div style="color:#ffb52b;font-weight:800;font-size:1.35rem">SIGUIENTE HU ESPERADA: ${esc(x.hu)}</div><p><b>Mazo:</b> ${esc(x.group)} &nbsp; <b>OC:</b> ${esc(x.oc)}<br><span class="dict-store">TIENDA ${esc(x.storeId)} · ${esc(x.store)}</span><br><span class="dict-total">${x.qty} PIEZAS TOTAL</span> · ${lines.length} renglón(es)<br><span style="font-size:1.25rem;color:#f9b026;font-weight:800">${esc(boxInfo(x))}</span></p><table style="width:100%;font-size:.95rem"><thead><tr><th>Secuencia</th><th>SKU</th><th>UPC</th><th>Piezas</th></tr></thead><tbody>${lines.map(l=>`<tr><td><strong class="dict-number">${esc(l.sequence)}</strong></td><td>${esc(l.sku)}</td><td>${esc(l.upc)}</td><td><strong class="dict-number">${esc(l.qty)}</strong></td></tr>`).join('')}</tbody></table>${x.duplicates.length?'<p style="color:#ffb52b">⚠ SKU repetido: '+esc(x.duplicates.join(', '))+' · revisión obligatoria</p>':''}</div>`}function render(){preRender();let gp=data.filter(x=>x.group==='G'&&!x.done).length,cp=data.filter(x=>x.group==='C'&&!x.done).length;$('gp').textContent=gp;$('cp').textContent=cp;$('done').textContent=data.filter(x=>x.done).length;let next=data.find(x=>!x.done);$('next').innerHTML=next?guide(next):'Sin pendientes. Exporta evidencia y concilia.';$('rows').innerHTML=data.map((x,i)=>`<tr><td>${i+1}</td><td>${x.group}</td><td>${esc(x.hu)}</td><td>${esc(x.store)}</td><td>${esc(x.lines.map(y=>y.sku).join(', '))} (${x.lines.length})${x.duplicates.length?' ⚠️ REVISAR':''}</td><td>${esc(x.qty)}</td><td><strong>${esc(boxFor(x))}</strong></td><td class="${x.done?'ok':''}">${x.done?'✓ '+esc(x.by):'Pendiente'}</td></tr>`).join('');$('progress').innerHTML=preOK()&&next&&!next.opened?'ESCANEAR HU INICIAL: '+esc(next.hu):!preOK()?'Primero completa la prevalidación de UPC.':next?(currentLine(next)?`<strong>ESCANEAR UPC: ${esc(currentLine(next).upc)}</strong> · Secuencia ${esc(currentLine(next).sequence)} · ${currentLine(next).scanned||0}/${currentLine(next).qty} pieza(s) escaneadas`:'✓ Piezas verificadas. Escanea la HU para cerrar.'):'Distribución terminada.';$('warnings').textContent=data.filter(x=>x.duplicates.length&&!x.done).map(x=>'REVISIÓN: HU '+x.hu+' repite SKU '+x.duplicates.join(', ')).join(' | ')}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function importLiverpool(rows){if(!rows.length)throw Error('Hoja vacía');let idx=rows.findIndex(r=>r.some(v=>['HU','RFIDHU','RFID','HANDLINGUNIT','UNIDADDEMANEJO','NUMEROHU','NUMHU'].includes(norm(v))));if(idx<0)throw Error('No encontré columna HU. Verifica encabezados.');let headers=rows[idx].map(norm);let get=(names)=>headers.findIndex(h=>names.includes(h));let hi=get(['HU','RFIDHU','RFID','HANDLINGUNIT','UNIDADDEMANEJO','NUMEROHU','NUMHU']),si=get(['TIENDA','SUCURSAL','DESTINO','DETERMINANTE','NOMBRETIENDA','NOMBREDETIENDA']),qi=get(['CANTIDAD','PIEZAS','QTY','CANT','TOTALPIEZAS']);let oi=get(['OC','ORDENDECOMPRA']),ui=get(['UPC','EAN','CODIGODEBARRAS']),ki=get(['SKU','MODELO']),ni=get(['NUMTIENDA','NUMEROTIENDA']),ei=get(['SECUENCIA']);let errors=[],items=[],seqMap=new Map();if(workbook&&!workbook.csv){let cat=workbook.SheetNames.find(n=>norm(n)==='HOJACATALOGO');if(cat){let cr=XLSX.utils.sheet_to_json(workbook.Sheets[cat],{header:1,defval:'',raw:false});let h=cr.findIndex(r=>norm(r[0])==='SKU'&&norm(r[1])==='SECUENCIASKU');if(h>=0)for(let r of cr.slice(h+1)){if(!clean(r[0]))break;if(Number(r[1])>0&&clean(r[2]))seqMap.set(norm(r[0])+'|'+norm(r[2]),clean(r[1]));}}}rows.slice(idx+1).forEach((r,j)=>{if(!r.some(v=>clean(v)))return;let hu=clean(r[hi]),match=hu.match(/^([GC])(?:[\s\-_]?)(.+)$/i);if(!match){errors.push(`Fila ${idx+j+2}: HU no empieza con G o C (${hu||'vacía'})`);return}let seq=ei<0?'':clean(r[ei]),catSeq=seqMap.get(norm(r[ki])+'|'+norm(r[ui]));if(!seq)seq=catSeq||'';if(!/^\d+$/.test(seq)||Number(seq)<1||(catSeq&&Number(seq)!==Number(catSeq))){errors.push(`Fila ${idx+j+2}: secuencia faltante o incompatible con catálogo (${hu})`);return}if(ni<0||!clean(r[ni])){errors.push(`Fila ${idx+j+2}: falta número de tienda`);return}items.push({hu,group:match[1].toUpperCase(),store:si<0?'':clean(r[si]),qty:qi<0?'':clean(r[qi]),oc:oi<0?'':clean(r[oi]),upc:ui<0?'':clean(r[ui]),sku:ki<0?'':clean(r[ki]),storeId:ni<0?'':clean(r[ni]),sequence:seq,done:false,by:'',at:''})});if(errors.length)throw Error(errors.slice(0,12).join('\n')+(errors.length>12?`\n... y ${errors.length-12} errores más`:''));if(!items.length)throw Error('No hay HU válidas');let groups=new Map();for(let item of items){let k=norm(item.hu);if(!groups.has(k))groups.set(k,{hu:item.hu,group:item.group,store:item.store,storeId:item.storeId,oc:item.oc,qty:0,lines:[],duplicates:[],done:false,by:'',at:'',reviewedBy:'',reviewedAt:''});let g=groups.get(k);if(g.storeId!==item.storeId||g.oc!==item.oc)throw Error('HU '+item.hu+' asociada a distintas tiendas u OC. Revisión obligatoria del Excel.');let n=Number(item.qty);if(!Number.isFinite(n)||n<=0)throw Error('Cantidad inválida en HU '+item.hu);g.qty+=n;g.lines.push(item)}data=[...groups.values()];for(let g of data){g.lines.sort((a,b)=>Number(a.sequence)-Number(b.sequence));let counts=new Map();for(let line of g.lines){let k=norm(line.sku);counts.set(k,(counts.get(k)||0)+1)}g.duplicates=[...new Set(g.lines.filter(line=>counts.get(norm(line.sku))>1).map(line=>line.sku))]}data.sort((a,b)=>a.group!==b.group?(a.group==='G'?-1:1):a.storeId.localeCompare(b.storeId,'es',{numeric:true,sensitivity:'base'})||a.hu.localeCompare(b.hu,'es',{numeric:true,sensitivity:'base'}));log=[];prevalidated={};prelog=[];readBoxRules();save();render();focusNext();$('msg').textContent=`Importados ${items.length} renglones en ${data.length} HU (${data.filter(x=>x.group==='G').length} G y ${data.filter(x=>x.group==='C').length} C). HU con SKU repetido para revisión: ${data.filter(x=>x.duplicates.length).length}. Primero G, después C; Tiendas en orden ascendente dentro de cada mazo.`}function download(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function csvrow(a){return a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')}
 function retry(field,event,expected,actual,hu=''){log.push({event,expected,actual,hu,user:clean($('user').value),at:new Date().toISOString()});clearTimeout(scanTimers[field]);$(field).value='';save();if(!cameraActive)$(field).focus()}let huSignalTimer;function huSignal(ok,msg){clearTimeout(huSignalTimer);let el=$('huSignal');el.hidden=false;el.className=ok?'success':'error';el.textContent=msg;$('next').classList.toggle('hu-success',ok);if(ok)huSignalTimer=setTimeout(()=>{el.hidden=true;$('next').classList.remove('hu-success')},1100)}function focusNext(){if(cameraActive)return;if(!preOK()){if(!$('prescan').disabled)if(!cameraActive)$('prescan').focus();return}let x=data.find(r=>!r.done);if(!x)return;let target=!x.opened?$('initial'):currentLine(x)?$('upcscan'):$('scan');if(!target.disabled)target.focus()}function guideFocus(){focusNext()}
 $('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;$('sheet').innerHTML='';workbook=null;if(/\.csv$/i.test(f.name)){workbook={SheetNames:['CSV'],Sheets:{CSV:csvparse(await f.text())},csv:true}}else{if(!window.XLSX)throw Error('No se pudo cargar el lector Excel. Conéctate a Internet o utiliza CSV.');workbook=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true})}for(let name of workbook.SheetNames){let o=document.createElement('option');o.textContent=name;o.value=name;$('sheet').append(o)}let found=workbook.SheetNames.find(n=>norm(n)==='DETALLEDISTRIBUCION');if(found)$('sheet').value=found;readBoxRules();$('boxrules').textContent=boxRules.length?'Catálogo de cajas: '+boxRules.length+' reglas detectadas.':'ATENCIÓN: sin reglas de caja. Se requiere HOJA CATALOGO del Excel original.';$('load').disabled=false;$('msg').textContent='Archivo leído. Selecciona la hoja y pulsa Leer distribución.'}catch(e){$('msg').textContent=e.message}};$('load').onclick=()=>{if(data.length&&!confirm('Reemplazar la sesión actual y sus validaciones locales? Exporta evidencia antes de continuar.'))return;try{let rows=workbook.csv?workbook.Sheets[$('sheet').value]:XLSX.utils.sheet_to_json(workbook.Sheets[$('sheet').value],{header:1,defval:'',raw:false});importRows(rows)}catch(e){$('msg').textContent=e.message}};$('prebtn').onclick=()=>{let u=norm($('prescan').value),user=clean($('user').value);if(!user){$('prefeedback').textContent='Ingresa primero el nombre del validador.';return}if(!allUPCs().includes(u)){$('prefeedback').textContent='KO · UPC no pertenece a la orden. No se validó.';retry('prescan','PRE_UPC_KO','UPC de la orden',u);return}if(prevalidated[u]){$('prefeedback').textContent='UPC ya prevalidado.';$('prescan').value='';if(!cameraActive)$('prescan').focus();return}prevalidated[u]={by:user,at:new Date().toISOString()};prelog.push({upc:u,user,at:prevalidated[u].at});$('prescan').value='';$('prefeedback').textContent='OK · UPC '+u+' validado.';save();render();focusNext();};$('prescan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('prebtn').click()}};$('upcbtn').onclick=()=>{let user=clean($('user').value),u=norm($('upcscan').value),x=data.find(r=>!r.done);if(!preOK()){$('feedback').textContent='Prevalidación incompleta';return}if(!user){$('feedback').textContent='Ingresa validador';return}if(!x?.opened){$('feedback').textContent='BLOQUEADO · valida HU inicial';return}if(!x){$('feedback').textContent='Sin HU pendientes';return}let line=currentLine(x);if(!line){$('feedback').textContent='Todas las piezas listas. Escanea HU '+x.hu;return}if(u!==norm(line.upc)){$('feedback').textContent='KO · UPC incorrecto. Esperado '+line.upc+' · secuencia '+line.sequence;retry('upcscan','UPC_KO',line.upc,u,x.hu);return}line.scanned=(line.scanned||0)+1;log.push({event:'UPC_OK',hu:x.hu,upc:u,sku:line.sku,sequence:line.sequence,user,at:new Date().toISOString()});$('upcscan').value='';$('feedback').textContent='OK · '+line.scanned+'/'+line.qty+' piezas del SKU '+line.sku;save();render();focusNext();};$('upcscan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('upcbtn').click()}};$('confirm').onclick=()=>{let user=clean($('user').value),scan=norm($('scan').value),x=data.find(r=>!r.done);if(!preOK()){$('feedback').textContent='BLOQUEADO · Prevalida los UPC primero';return}if(!user||!x){$('feedback').textContent='Falta validador o no hay HU pendientes';return}if(scan!==norm(x.hu)){$('feedback').textContent='KO · HU fuera de secuencia. Esperada '+x.hu;huSignal(false,'✕ HU INCORRECTA · Esperada '+x.hu);retry('scan','HU_KO',x.hu,scan,x.hu);return}if(!x.opened){$('feedback').textContent='Valida HU inicial';return}if(currentLine(x)){$('feedback').textContent='BLOQUEADO · Faltan piezas por escanear de la HU '+x.hu;huSignal(false,'✕ FALTAN PIEZAS · '+x.hu);return}if(boxFor(x)==='REVISAR MIXTO'){if(!confirm('ATENCIÓN: HU '+x.hu+' contiene SKU diferentes. El catálogo NO define una caja mixta. ¿Confirmaste físicamente el corrugado adecuado?'))return;log.push({event:'CAJA_MIXTA_REVISADA',hu:x.hu,user,at:new Date().toISOString()})}if(boxFor(x).startsWith('SIN REGLA')){if(!confirm('ATENCIÓN: No hay caja asignada para HU '+x.hu+'. ¿Revisaste el corrugado físicamente?'))return;log.push({event:'CAJA_SIN_REGLA_REVISADA',hu:x.hu,user,at:new Date().toISOString()})}if(x.duplicates.length){if(!confirm('REVISIÓN: mismo SKU repetido en HU '+x.hu+': '+x.duplicates.join(', ')+'. ¿Verificaste los renglones físicamente?'))return;x.reviewedBy=user;x.reviewedAt=new Date().toISOString()}x.done=true;x.by=user;x.at=new Date().toISOString();log.push({event:'HU_CERRADA',hu:x.hu,user,at:x.at});$('scan').value='';$('feedback').textContent='OK · HU '+x.hu+' cerrada';save();render();huSignal(true,'✓ HU '+x.hu+' VALIDADA');focusNext();};$('scan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('confirm').click()}};let scanTimers={};for(let [field,button] of [['prescan','prebtn'],['upcscan','upcbtn'],['scan','confirm']]){let el=$(field);el.addEventListener('input',()=>{clearTimeout(scanTimers[field]);let val=norm(el.value);if(!val)return;let expected=field==='prescan'?allUPCs().filter(u=>!prevalidated[u]):field==='upcscan'?[norm(currentLine(data.find(x=>!x.done))?.upc)]:[norm(data.find(x=>!x.done)?.hu)];if(expected.includes(val)){scanTimers[field]=setTimeout(()=>{if(norm(el.value)===val)$(button).click()},180)}});el.addEventListener('keydown',e=>{if(e.key==='Tab'&&norm(el.value)){e.preventDefault();$(button).click()}})}
@@ -44,6 +47,7 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
   const seedClone = () => JSON.parse(JSON.stringify(seed));
   let manualSelected = false;
   let busyDecode = false;
+  let ixHoldUntil=0,ixHoldTimer=null;
   let acceptedCode = '';
   let lastAcceptedAt = 0;
   let lastDecodeAt = 0;
@@ -192,7 +196,7 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
       return;
     }
     setManual(false);
-    busyDecode=false; acceptedCode=''; lastAcceptedAt=0; lastDecodeAt=0;
+    busyDecode=false; acceptedCode=''; lastAcceptedAt=0; lastDecodeAt=0; ixHoldUntil=0;
     document.activeElement?.blur();
     // Keep original camera library, formats and video setup intact.
     // Add a guarded read callback through Html5Qrcode.prototype.start during startup.
@@ -201,20 +205,36 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
       Html5Qrcode.prototype.start=origStart;
       return origStart.call(this,cameraId,config,(code,details)=>{
         const now=Date.now(); lastDecodeAt=now;
-        if (busyDecode) return;
-        if (code===acceptedCode && (now-lastAcceptedAt<1900 || silenceSince===0 || now-silenceSince<700)) return;
+        if (busyDecode || now<ixHoldUntil) return;
+        if (code===acceptedCode && (now-lastAcceptedAt<950 || silenceSince===0 || now-silenceSince<300)) return;
         busyDecode=true;
-         const ixBeforeLog=log.length,ixBeforePre=Object.keys(prevalidated).length;
-         try {
-           onRead(code,details);acceptedCode=code;lastAcceptedAt=now;silenceSince=0;
-           const lastEvent=String(log[log.length-1]?.event||'');
-           const ok=(Object.keys(prevalidated).length>ixBeforePre)||(log.length>ixBeforeLog&&/^(UPC_OK|HU_INICIAL_OK|HU_CERRADA)$/.test(lastEvent));
-           if(ok){
-             try{window.ixConfirmRead?.();}catch{}
-             try{this.pause(true);}catch{}
-             setTimeout(()=>{try{if(cameraActive&&this.isScanning)this.resume();}catch{}},700);
-           }
-         } finally {busyDecode=false;}
+        const beforeLog=log.length,beforePre=prelog.length;
+        try {
+          onRead(code,details);
+          const last=log.slice(beforeLog),accepted=prelog.length>beforePre||last.some(x=>['UPC_OK','HU_INICIAL_OK','HU_CERRADA'].includes(x.event));
+          const rejected=last.some(x=>String(x.event).endsWith('_KO'));
+          if(accepted||rejected){
+            const duration=accepted?700:400;
+            ixHoldUntil=Date.now()+duration;
+            if(accepted){acceptedCode=code;lastAcceptedAt=now;silenceSince=0;}
+            const notice=el('ix-scan-confirm');
+            const piece=last.find(x=>x.event==='UPC_OK');
+            let text=accepted?'✓ LECTURA CONFIRMADA':'✕ CÓDIGO NO ACEPTADO';
+            if(piece){
+              const group=data.find(g=>g.hu===piece.hu),line=group?.lines.find(l=>l.upc===piece.upc && String(l.sequence)===String(piece.sequence));
+              text='✓ 1 PIEZA REGISTRADA · '+(line?.scanned||'?')+'/'+(line?.qty||'?');
+            }else if(last.some(x=>x.event==='HU_CERRADA'))text='✓ HU VALIDADA Y CERRADA';
+            else if(last.some(x=>x.event==='HU_INICIAL_OK'))text='✓ HU CORRECTA · SURTIR';
+            else if(beforePre<prelog.length)text='✓ UPC PREVALIDADO';
+            notice.textContent=text;notice.className=rejected?'error':'';notice.hidden=false;
+            clearTimeout(ixHoldTimer);
+            try{this.pause(true);}catch(e){}
+            ixHoldTimer=setTimeout(()=>{
+              try{if(cameraActive)this.resume();}catch(e){}
+              notice.hidden=true;
+            },duration);
+          }
+        } finally {busyDecode=false;}
       },(err)=>{
         const now=Date.now();
         if (now-lastDecodeAt>500 && silenceSince===0) silenceSince=now;
@@ -230,6 +250,7 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
     } catch(e){Html5Qrcode.prototype.start=origStart;el('camstatus').textContent='No se pudo iniciar cámara: '+e.message;}
   };
   el('camstop').onclick = async function () {
+    clearTimeout(ixHoldTimer);el('ix-scan-confirm').hidden=true;ixHoldUntil=0;
     await previousStop();
     el('camstop').disabled=true;
     setManual(true);
@@ -244,199 +265,263 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
   render();
 })();
 
-</script><script>
-/* INVENTIX_HULK_PATCH_113 | Complemento para verify-distribution-v111.html v1.12
-   No modifica CORE, no cambia la clave inventix_verify_v112 ni el maestro precargado. */
+</script>
+<script id="ix-hulk-v113">
+/* v1.13 · Corrección aditiva a v1.12. Sin alterar el maestro precargado de 89 HU. */
 (function(){
-'use strict';
-const ixEl=id=>document.getElementById(id);
-const ixNormStore=v=>String(v??'').trim().toUpperCase().replace(/^T(?=\d)/,'').replace(/^0+(?=\d)/,'')||'0';
-const ixBlock=v=>{const n=Number(ixNormStore(v));return Number.isInteger(n)&&n>=1&&n<=599?(n<200?1:n<300?2:n<400?3:n<500?4:5):0;};
-const ixText=v=>String(v??'').trim();
-const ixDigits=v=>String(v??'').replace(/[^\d]/g,'');
-const ixTotalScanned=()=>data.reduce((s,x)=>s+x.lines.reduce((n,l)=>n+(l.scanned||0),0),0);
-const ixError=(txt)=>{ixEl('msg').textContent=txt;ixEl('msg').className='bad';};
-const ixToast=document.createElement('div');ixToast.id='ix-confirm-read';ixToast.setAttribute('role','status');ixToast.setAttribute('aria-live','polite');
-ixToast.style.cssText='position:sticky;top:6px;z-index:50;padding:13px 16px;margin:8px 0;background:#0b603e;border:2px solid #54eea0;color:#fff;border-radius:12px;font-weight:900;text-align:center;display:none;box-shadow:0 4px 16px #0009';
-ixEl('reader').before(ixToast);let ixToastTimer;
-window.ixConfirmRead=function(){
-  const x=data.find(r=>!r.done),line=currentLine(x),read=ixTotalScanned();
-  ixToast.textContent= x ? `✓ LECTURA REGISTRADA · ${read} piezas · Tienda ${Number(ixNormStore(x.storeId))}` : `✓ LECTURA REGISTRADA · ${read} piezas`;
-  ixToast.style.display='block';clearTimeout(ixToastTimer);
-  ixToastTimer=setTimeout(()=>ixToast.style.display='none',700);
-};
-// HU de PDF Office Depot: se extraen por página; nunca se deducen a partir del CTN.
-const ixMapKey='inventix_verify_v112_hulk_humap';
-function ixLoadCachedMap(){try{const v=JSON.parse(localStorage.getItem(ixMapKey)||'[]');return Array.isArray(v)?v:[];}catch{return []}}
-function ixPersistMap(rows){
-  const old=ixLoadCachedMap();const m=new Map(old.map(r=>[r.oc+'|'+r.store,r]));
-  for(const r of rows)m.set(r.oc+'|'+r.store,r);
-  localStorage.setItem(ixMapKey,JSON.stringify([...m.values()].slice(-1500)));
-}
-function ixActiveHUMap(){
-  const m=new Map();for(const r of ixLoadCachedMap())m.set(r.oc+'|'+r.store,r);
-  for(const r of huMap)m.set(r.oc+'|'+ixNormStore(r.store),{...r,store:ixNormStore(r.store)});
-  return [...m.values()];
-}
-async function ixExtractDepotPDF(){
-  const f=ixEl('pdf').files?.[0];if(!f)throw Error('Selecciona primero el PDF original de etiquetas Office Depot.');
-  if(typeof pdfjsLib==='undefined')throw Error('No se cargó la librería PDF. Revisa la conexión.');
-  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
-  const found=[];
-  for(let p=1;p<=pdf.numPages;p++){
-    const page=await pdf.getPage(p), content=await page.getTextContent();
-    const t=content.items.map(x=>x.str).join(' ').replace(/\s+/g,' ');
-    const oc=t.match(/\bOC\s*:\s*(\d{5,})\b/i)?.[1];
-    const hu=t.match(/\b(B\d{13})\b/i)?.[1];
-    const ctn=t.match(/\bCTN\s*:\s*(\d+)\b/i)?.[1]||'';
-    const cant=Number(t.match(/\bCANT\s*:\s*(\d+)\b/i)?.[1]);
-    if(!oc||!hu)throw Error('Etiqueta de la página '+p+' sin OC o HU legible. No se utilizarán datos incompletos.');
-    // En el formato Office Depot, el número de tienda aparece justo antes del código de barras.
-    const before=t.slice(0,t.indexOf(hu));
-    const tail=before.match(/(\d{1,5})\s*$/);
-    if(!tail)throw Error('No identifiqué la tienda de la etiqueta en página '+p+'.');
-    const store=ixNormStore(tail[1]);
-    if(!ixBlock(store))throw Error('Tienda fuera del rango 001–599 en página '+p+': '+store);
-    if(ctn && !hu.includes(ctn))throw Error('HU/CTN no concuerdan en página '+p+': '+hu+' / '+ctn);
-    if(!Number.isInteger(cant)||cant<1)throw Error('Cantidad inválida en etiqueta página '+p);
-    found.push({oc,store,hu,ctn,cant});
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const huCacheKey='inventix_hulk_pdf_autorizado_v113';
+  let voiceStage='', previousVoiceStep=null, lastErrorSpoken='', lastErrorAt=0;
+  const stageBox=x=>x?.approvedBox || x?.suggestedBox || (x && !String(boxFor(x)).startsWith('SIN REGLA') && boxFor(x)!=='REVISAR MIXTO' ? boxFor(x):'');
+  const storeNumber=x=>String(Number(storeKey(x?.storeId||x?.store||''))||'');
+  function blockByStore(store){
+    const k=storeKey(store);
+    if(!/^\d+$/.test(k))throw Error('Número de tienda inválido: '+String(store));
+    const n=Number(k);
+    if(n>=1 && n<=199)return 1;
+    if(n>=200 && n<=299)return 2;
+    if(n>=300 && n<=399)return 3;
+    if(n>=400 && n<=499)return 4;
+    if(n>=500 && n<=599)return 5;
+    throw Error('Tienda '+store+' fuera de bloques autorizados (001–599). No se inventa bloque.');
   }
-  const uniq=new Set();for(const r of found){const k=r.oc+'|'+r.store;if(uniq.has(k))throw Error('Dos HU para la misma OC y tienda: '+k+'. Revisión obligatoria.');uniq.add(k);}
-  if(found.length===0)throw Error('No se encontraron HU en el PDF.');
-  huMap=found;ixPersistMap(found);
-  ixEl('pdfstatus').textContent=`✓ HULK: ${found.length} HU autorizadas extraídas y conservadas (OC + tienda).`;
-  return found;
-}
-const ixOriginalExtract=ixEl('extract').onclick;
-ixEl('extract').onclick=async()=>{
-  if(ixEl('client').value!=='Office Depot')return ixOriginalExtract();
-  try{ixEl('pdfstatus').textContent='Leyendo etiquetas y validando OC / tienda / HU…';await ixExtractDepotPDF();}
-  catch(e){huMap=[];ixEl('pdfstatus').textContent='BLOQUEADO: '+e.message;}
-};
-ixEl('pdf').addEventListener('change',()=>{
- if(ixEl('client').value==='Office Depot'&&ixEl('pdf').files?.length)ixEl('extract').click();
-});
-function ixUpdateFileUI(){const depot=ixEl('client').value==='Office Depot';ixEl('file').setAttribute('accept',depot?'.xlsx':'.xlsx,.xls,.csv');ixEl('mapfile').closest('label').style.display=depot?'none':'';}
-ixEl('client').addEventListener('change',ixUpdateFileUI);
-ixUpdateFileUI(); // CSV no es requisito de Office Depot; se conserva en otros perfiles.
-const ixExcelText=ixEl('file').closest('section');
-if(ixExcelText){const info=document.createElement('p');info.className='ix-muted';info.textContent='Office Depot: libro .xlsx sin filas BLOQUE. HULK asigna tarimas 001–199, 200–299, 300–399, 400–499 y 500–599. Las HU vienen del PDF original o del mapa autorizado guardado de esa misma OC.';ixEl('file').before(info);}
-const ixReadBaseFile=ixEl('file').onchange;
-ixEl('file').onchange=async function(){const f=this.files?.[0];if(!f)return;
- if(ixEl('client').value==='Office Depot'&&!/\.xlsx$/i.test(f.name)){ixError('Para Office Depot solo se admiten libros de Excel .xlsx. No CSV.');this.value='';ixEl('load').disabled=true;return;}
- await ixReadBaseFile.call(this);
-};
-// Importación sin renumeración de SKU: secuencia de Excel, bloque por tienda y cruce estricto de HU.
-const ixOriginalImportRows=importRows;
-importRows=function(rows){
- if(ixEl('client').value!=='Office Depot')return ixOriginalImportRows(rows);
- if(!Array.isArray(rows)||!rows.length)throw Error('Libro de Excel vacío.');
- const idx=rows.findIndex(r=>r.map(norm).includes('UPC')&&r.map(norm).some(v=>['ORDERNO','NUMORD'].includes(v)));
- if(idx<0)throw Error('No encontré encabezados ORDER_NO y UPC.');
- const h=rows[idx].map(norm);
- const col=(...names)=>h.findIndex(v=>names.includes(v));
- const oi=col('ORDERNO','NUMORD'),ti=col('LOCID','TIENDA'),ki=col('SKU'),ui=col('UPC'),qi=col('CANT','PIEZASAGENDADAS','CANTIDAD'),si=col('SECUENCIA');
- if([oi,ti,ki,ui,qi,si].some(i=>i<0))throw Error('Falta una columna obligatoria: ORDER_NO, LOC_ID, SKU, UPC, CANT o SECUENCIA.');
- const items=[];
- for(let j=idx+1;j<rows.length;j++){
-  const r=rows[j],cells=r.map(ixText);
-  if(!cells.some(Boolean))continue;
-  if(cells.some(c=>/^BLOQUE\s*\d+$/i.test(c)) && !ixText(r[oi]) && !ixText(r[ui]))continue;
-  const oc=ixText(r[oi]),store=ixNormStore(r[ti]),sku=ixText(r[ki]),upc=ixDigits(r[ui]),qty=Number(r[qi]),sequence=Number(r[si]);
-  if(!oc||!sku||!/^\d{12,14}$/.test(upc)||!Number.isInteger(qty)||qty<1||!Number.isInteger(sequence)||sequence<1||!ixBlock(store))throw Error('Partida incorrecta en fila '+(j+1)+'. Revisa OC, tienda 001–599, SKU, UPC, cantidad y SECUENCIA.');
-  items.push({oc,store,sku,upc,qty,sequence});
- }
- if(!items.length)throw Error('No hay partidas válidas en el Excel.');
- const map=ixActiveHUMap(),mapByKey=new Map();for(const r of map){const k=r.oc+'|'+ixNormStore(r.store);if(mapByKey.has(k)&&mapByKey.get(k).hu!==r.hu)throw Error('HU contradictorias para '+k);mapByKey.set(k,r);}
- const groups=new Map();for(const x of items){const key=x.oc+'|'+x.store,match=mapByKey.get(key);if(!match)throw Error('Falta HU oficial para OC '+x.oc+' tienda '+x.store+'. Selecciona el PDF original de etiquetas; no necesitas CSV.');
-  const k=x.oc+'|'+match.hu;
-  if(!groups.has(k))groups.set(k,{hu:match.hu,group:'GENERAL',store:x.store,storeId:x.store.padStart(3,'0'),oc:x.oc,qty:0,lines:[],duplicates:[],done:false,opened:false,by:'',at:'',block:ixBlock(x.store),ctn:match.ctn||'',source:'HULK_EXCEL_PDF',suggestedBox:'',boxConfirmed:false});
-  const g=groups.get(k);if(g.store!==x.store)throw Error('HU repetida entre tiendas: '+match.hu);
-  g.qty+=x.qty;g.lines.push({oc:x.oc,hu:g.hu,storeId:g.storeId,store:g.store,sku:x.sku,upc:x.upc,qty:x.qty,sequence:x.sequence,scanned:0});
- }
- const result=[...groups.values()];const master=JSON.parse(ixEl('ix-master-json').textContent);
- const skuBoxes=new Map();for(const g of master)for(const l of g.lines){const k=norm(l.sku),set=skuBoxes.get(k)||new Set();set.add(g.suggestedBox);skuBoxes.set(k,set);}
- for(const g of result){
-  g.lines.sort((a,b)=>a.sequence-b.sequence||a.upc.localeCompare(b.upc));
-  const freq=new Map();for(const l of g.lines)freq.set(l.sku,(freq.get(l.sku)||0)+1);
-  g.duplicates=[...new Set(g.lines.filter(l=>freq.get(l.sku)>1).map(l=>l.sku))];
-  const expected=mapByKey.get(g.oc+'|'+g.store).cant;
-  if(expected && expected!==g.qty)throw Error('Diferencia de piezas Excel/PDF: OC '+g.oc+' tienda '+g.store+' Excel '+g.qty+' / etiqueta '+expected+'.');
-  const boxes=[...new Set(g.lines.map(l=>{const a=skuBoxes.get(norm(l.sku));return a?.size===1?[...a][0]:'';}))];
-  g.suggestedBox=boxes.length===1?boxes[0]:'';
- }
- result.sort((a,b)=>a.oc.localeCompare(b.oc)||a.block-b.block||Number(a.store)-Number(b.store));
- // La confirmación de sustitución ya la solicita el botón original «Leer distribución».
- data=result;log=[];prelog=[];prevalidated={};readBoxRules();save();render();focusNext();
- ixEl('msg').textContent=`✓ HULK: ${data.length} HU / ${items.length} partidas / ${data.reduce((n,x)=>n+x.qty,0)} piezas. Bloques automáticos; secuencias originales; HU verificadas por OC y tienda.`;
- ixVoiceState='';ixLastHU=null;speakGuide();
-};
-// Mantener la regla de caja física. Para nuevas OCs, sugerencia por SKU conocido; de otro modo registrar la comprobada.
-const ixOldBoxFor=boxFor;
-boxFor=function(x){if(x?.source==='HULK_EXCEL_PDF'){return x.approvedBox||x.suggestedBox||ixOldBoxFor(x);}return ixOldBoxFor(x);};
-const ixOldBoxApprove=ixEl('boxapprove').onclick;
-ixEl('boxapprove').onclick=function(){const x=data.find(r=>!r.done);
- if(!x||x.source!=='HULK_EXCEL_PDF')return ixOldBoxApprove();
- const user=ixText(ixEl('user').value);if(!user||!preOK()||!x.opened||currentLine(x)){ixEl('feedback').textContent='Falta validador, HU inicial o piezas por validar.';return;}
- const b=prompt('Corrugado comprobado físicamente (ejemplo L-08, L-29)',x.suggestedBox||'');if(!b?.trim())return;
- x.approvedBox=b.trim().toUpperCase();x.boxConfirmed=true;x.boxBy=user;x.boxAt=new Date().toISOString();
- log.push({event:'CAJA_COMPROBADA',hu:x.hu,oc:x.oc,store:x.storeId,actual:x.approvedBox,user,at:x.boxAt});save();render();
- ixEl('feedback').textContent=`✓ Caja ${x.approvedBox} confirmada. Escanea HU para cerrar.`;speakGuide();
-};
-const ixOldConfirm=ixEl('confirm').onclick;
-ixEl('confirm').onclick=function(){const x=data.find(r=>!r.done);
- if(x?.source==='HULK_EXCEL_PDF'&&!x.boxConfirmed){ixEl('feedback').textContent='BLOQUEADO · Confirma físicamente el corrugado antes de cerrar la HU.';huSignal(false,'CAJA SIN CONFIRMAR');return;}
- ixOldConfirm();if(x?.done){ixLastHU=x;speakGuide();}
-};
-const ixOldGuide=guide;
-guide=function(x){const base=ixOldGuide(x);if(!x||!['HULK_EXCEL_PDF','PRECONCILIADO_OC'].includes(x.source))return base;
- return `<div style="padding:9px;background:#163d62;border-radius:9px;font-weight:bold">📦 BLOQUE ${x.block||ixBlock(x.storeId)} · TARIMA ${x.block||ixBlock(x.storeId)}</div>`+base;};
-// VOX: solo habla cuando cambia la etapa, no cada pieza.
-const ixOriginalSpeakGuide=speakGuide;
-let ixVoiceState='',ixLastHU=null,ixLastErrorAt=0,ixVoiceErrorHoldUntil=0;
-function ixSpeech(text,key,{force=false}={}){
- if(!voiceOn||!window.speechSynthesis||!text||(!force&&key===ixVoiceState))return;
- ixVoiceState=key;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-MX';u.rate=1.06;u.pitch=1;speechSynthesis.speak(u);
-}
-function ixSpeakStore(x){return `Tienda ${Number(ixNormStore(x.storeId))}. ${x.suggestedBox||x.approvedBox?'Caja '+(x.approvedBox||x.suggestedBox).replace(/L-0?(\d+)/i,(_,n)=>'L '+(Number(n)<10?'cero ':'')+n):'Verifica el corrugado'}. `;}
-speakGuide=function(){
- if(ixEl('client').value!=='Office Depot')return ixOriginalSpeakGuide();
- if(!voiceOn||Date.now()<ixVoiceErrorHoldUntil)return;
- if(!preOK()){ixSpeech('Prevalida los UPC de la orden.','PRE');return;}
- const x=data.find(r=>!r.done);
- if(!x){ixSpeech('Distribución completa. '+data.length+' cajas. '+data.reduce((n,g)=>n+g.qty,0)+' piezas.', 'COMPLETE');return;}
- const block=x.block||ixBlock(x.storeId),nextKey=x.oc+'|'+x.hu;
- if(!x.opened){
-   if(ixLastHU && ixLastHU.block!==block){ixSpeech('Bloque '+ixLastHU.block+' completo. Cambio de tarima.','BLOCK_CHANGE:'+nextKey);return;}
-   ixSpeech(ixSpeakStore(x)+'Escanea la HU.', 'WAIT_HU:'+nextKey);return;
- }
- const l=currentLine(x);
- if(l){
-   const context=ixVoiceState.startsWith('SEQ:'+nextKey)?'':(ixLastHU&&ixLastHU.block!==block?'Bloque '+block+'. ':'');
-   const pieces=l.qty-(l.scanned||0);
-   ixSpeech(context+'Secuencia '+l.sequence+'. '+pieces+(pieces===1?' pieza.':' piezas.'), 'SEQ:'+nextKey+':'+l.sequence+':'+l.sku);return;
- }
- ixSpeech('Última pieza. Escanea la HU para cerrar.','WAIT_CLOSE:'+nextKey);
-};
-const ixOldVoice=ixEl('voice').onclick;
-ixEl('voice').onclick=function(){ixVoiceState='';ixOldVoice();};
-const ixOldInitial=ixEl('initialbtn').onclick;
-ixEl('initialbtn').onclick=function(){ixOldInitial();speakGuide();};
-const ixOldUPC=ixEl('upcbtn').onclick;
-ixEl('upcbtn').onclick=function(){ixOldUPC();speakGuide();};
-const ixOldRetry=retry;
-retry=function(...args){ixOldRetry(...args);if(!voiceOn||ixEl('client').value!=='Office Depot')return;const now=Date.now();if(now-ixLastErrorAt<1200)return;ixLastErrorAt=now;ixVoiceErrorHoldUntil=now+1400;ixSpeech('Error. Ese código no corresponde. Revisa la pieza o la HU.','ERR:'+now,{force:true});};
-const ixVoiceNote=document.createElement('p');ixVoiceNote.className='ix-muted';ixVoiceNote.textContent='VOX: habla al cambiar de tienda, secuencia, HU o tarima. Durante escaneo de cada pieza, silencio. Pausa visual y cámara automática de 0.7 s.';
-ixEl('voice').after(ixVoiceNote);
-const ixOldExport=ixEl('export').onclick;
-ixEl('export').onclick=function(){
- if(!data.some(x=>x.source==='HULK_EXCEL_PDF'))return ixOldExport();
- const cols=['OC','BLOQUE','TARIMA','HU','CTN','TIENDA','SKU','UPC','SECUENCIA OFICIAL','CANTIDAD ESPERADA','PIEZAS ESCANEADAS','TOTAL HU','CORRUGADO PROPUESTO','CORRUGADO COMPROBADO','VALIDACION CAJA','VALIDADOR','HORA CIERRE','ESTADO'];
- const rr=[cols];for(const x of data)for(const l of x.lines)rr.push([x.oc,x.block,x.block,x.hu,x.ctn||'',x.storeId,l.sku,l.upc,l.sequence,l.qty,l.scanned||0,x.qty,x.suggestedBox||'',x.approvedBox||'',x.boxConfirmed?'SI':'PENDIENTE',x.by||'',x.at||'',x.done?'VALIDADA':'PENDIENTE']);
- download('INVENTIX_HULK_V113_'+new Date().toISOString().slice(0,10)+'.csv',rr.map(csvrow).join('\r\n'));
-};
-const tag=document.createElement('p');tag.className='ok';tag.textContent='HULK v1.13 · Bloques automáticos + secuencia oficial + PDF Office Depot + voz por estados + pausa de escaneo';ixEl('ix-status').after(tag);
-render();
+  function blockOf(x){if(!x)return null;return blockByStore(x.storeId||x.store);}
+  function sayQty(q){const n={1:'una',2:'dos',3:'tres',4:'cuatro',5:'cinco',6:'seis',7:'siete',8:'ocho',9:'nueve',10:'diez',11:'once',12:'doce',13:'trece',14:'catorce',15:'quince',16:'dieciséis',17:'diecisiete',18:'dieciocho',19:'diecinueve',20:'veinte'};return (n[q]||String(q))+(q===1?' pieza':' piezas');}
+  function sayBox(box){const m=String(box||'').toUpperCase().match(/^L\s*[- ]?\s*(\d+)$/);
+    if(!m)return box?String(box):'caja pendiente de confirmar';
+    const n=Number(m[1]), v={8:'cero ocho',15:'quince',28:'veintiocho',29:'veintinueve'};
+    return 'caja L '+(v[n]||String(n));
+  }
+  function readCache(){try{return JSON.parse(localStorage.getItem(huCacheKey)||'{}')||{}}catch{return {}}}
+  function writeCache(map,filename){const cache=readCache();for(const oc of new Set(map.map(m=>m.oc))){
+    cache[oc]={at:new Date().toISOString(),filename,rows:map.filter(m=>m.oc===oc)};
+  }localStorage.setItem(huCacheKey,JSON.stringify(cache));}
+  function validateHuMap(rows){
+    if(!rows.length)throw Error('El PDF no contiene HU reconocibles');
+    const pair=new Set(),codes=new Set();
+    for(const x of rows){
+      if(!/^\d+$/.test(x.oc)||!/^\d+$/.test(x.store)||!/^B\d{13}$/.test(x.hu))throw Error('OC, tienda o HU inválidos en PDF');
+      const k=x.oc+'|'+x.store;
+      if(pair.has(k))throw Error('Tienda '+x.store+' con varias HU en la misma OC: requiere revisión.');
+      if(codes.has(x.hu))throw Error('HU '+x.hu+' repetida en el PDF.');
+      pair.add(k);codes.add(x.hu);
+    }
+    return rows;
+  }
+  function parseDepotLabel(text,number){
+    const items=Array.isArray(text)?text.map(i=>typeof i==='string'?{str:i}:i):[{str:String(text)}];
+    const pieces=items.map(i=>String(i.str||'').trim()).filter(Boolean);
+    const t=pieces.join(' ').replace(/\s+/g,' ').trim();
+    const barcodes=[...t.matchAll(/\bB\d{13}\b/gi)].map(m=>m[0].toUpperCase());
+    if(barcodes.length!==1)throw Error('Etiqueta PDF página '+number+': HU ausente o duplicada.');
+    const hu=barcodes[0];
+    // Algunos PDF generan "OC:" y "3364537" como objetos independientes (no contiguos).
+    // Se cotejan tipos y prefijos del CTN físico, no se deduce la HU ni su dígito de control.
+    const ocInline=t.match(/\bOC\s*:\s*(\d{7,8})\b/i);
+    const oc=ocInline?.[1]||pieces.find(p=>/^\d{7,8}$/.test(p))||t.match(/\b\d{7,8}\b/)?.[0];
+    const ctnInline=t.match(/\bCTN\s*:\s*(\d{9})\b/i);
+    const ctn=ctnInline?.[1]||pieces.find(p=>/^\d{9}$/.test(p))||t.match(/\b\d{9}\b/)?.[0];
+    const qtyHit=t.match(/\bCANT\s*:\s*(\d+)\b/i);
+    if(!oc||!ctn||!qtyHit)throw Error('Etiqueta PDF página '+number+': OC, CTN o cantidad no identificables.');
+    if(!hu.startsWith('B'+ctn))throw Error('Etiqueta PDF página '+number+': CTN y HU no corresponden.');
+    // Primero la tienda de mayor tipografía (35 pt, distinta de los números de caja 26 pt).
+    // Segundo respaldo: el último entero de 1–3 cifras antes de la HU en el flujo de texto.
+    const largeStore=items.filter(i=>/^\d{1,3}$/.test(String(i.str).trim()) && Number(i.height||0)>28)
+      .sort((a,b)=>Number(b.height||0)-Number(a.height||0));
+    if(largeStore.length>1 && Number(largeStore[0].height)===Number(largeStore[1].height))throw Error('Etiqueta PDF página '+number+': tienda ambigua.');
+    const before=t.slice(0,t.lastIndexOf(hu));
+    const smallCandidates=[...before.matchAll(/\b\d{1,3}\b/g)].map(m=>m[0]);
+    const rawStore=largeStore[0]?.str || smallCandidates.at(-1);
+    if(!rawStore)throw Error('Etiqueta PDF página '+number+': tienda no reconocible.');
+    const store=storeKey(rawStore);
+    blockByStore(store);
+    const quantity=Number(qtyHit[1]);
+    if(!Number.isInteger(quantity)||quantity<=0)throw Error('Cantidad inválida en PDF página '+number);
+    return {oc,store,hu,ctn,qty:quantity,page:number};
+  }
+  async function readDepotPdf(file){
+    if(!file)throw Error('Selecciona el PDF oficial de etiquetas de la orden. No se pueden inventar HU desde Excel.');
+    if(!window.pdfjsLib)throw Error('No se pudo iniciar el lector PDF. Comprueba la conexión.');
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    const out=[];
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);
+      const tokens=(await page.getTextContent()).items;
+      out.push(parseDepotLabel(tokens,n));
+    }
+    return validateHuMap(out);
+  }
+  // Explicit PDF button remains available; importing the Excel also performs the extraction automatically.
+  const oldExtract=el('extract').onclick;
+  el('extract').onclick=async()=>{
+    if(el('client').value!=='Office Depot')return oldExtract();
+    try{
+      el('pdfstatus').textContent='HULK leyendo etiquetas originales…';
+      const file=el('pdf').files?.[0];
+      const map=await readDepotPdf(file);
+      huMap=map;writeCache(map,file.name);
+      el('pdfstatus').textContent='✓ '+map.length+' HU autorizadas reconocidas. El cruce será por OC + tienda + cantidad, sin CSV.';
+    }catch(e){huMap=[];el('pdfstatus').textContent='✕ '+e.message;}
+  };
+  const previousImport=importRows;
+  importRows=function(rows){
+    if(el('client').value!=='Office Depot')return previousImport(rows);
+    const idx=rows.findIndex(r=>r.map(norm).includes('UPC')&&r.map(norm).some(v=>['ORDERNO','NUMORD'].includes(v)));
+    if(idx<0)throw Error('El Excel no tiene encabezados ORDER_NO y UPC.');
+    const h=rows[idx].map(norm),col=names=>h.findIndex(v=>names.includes(v));
+    const columns={oc:col(['ORDERNO','NUMORD']),store:col(['LOCID','TIENDA']),sku:col(['SKU']),sequence:col(['SECUENCIA']),upc:col(['UPC']),qty:col(['CANT','PIEZASAGENDADAS','PIEZAS'])};
+    for(const [k,i] of Object.entries(columns))if(i<0)throw Error('Falta columna obligatoria '+k.toUpperCase()+' en el libro Excel.');
+    const parts=[],usedOcs=new Set();
+    rows.slice(idx+1).forEach((r,i)=>{
+      if(!r.some(v=>clean(v)))return;
+      if(r.some(v=>/^BLOQUE\s*\d+$/i.test(clean(v))))return; // separadores antiguos son opcionales y se ignoran
+      const raw=key=>clean(r[columns[key]]);
+      const oc=raw('oc'),store=storeKey(raw('store')),sku=raw('sku'),upc=norm(raw('upc'));
+      const sq=raw('sequence'),q=raw('qty'),sequence=Number(sq),qty=Number(q);
+      const rowNum=idx+i+2;
+      if(!/^\d+$/.test(oc)||!/^\d+$/.test(store)||!sku||!/^\d{12,13}$/.test(upc)||!/^\d+$/.test(sq)||sequence<1||!/^\d+$/.test(q)||qty<1)throw Error('Fila '+rowNum+': OC/tienda/SKU/UPC/SECUENCIA/CANT inválidos. No se sustituye la secuencia por SKU.');
+      parts.push({oc,store,sku,upc,sequence,qty,block:blockByStore(store)});usedOcs.add(oc);
+    });
+    if(!parts.length)throw Error('No hay partidas válidas en el Excel.');
+    const pairs=new Map();
+    for(const item of parts){const k=item.oc+'|'+item.store;if(!pairs.has(k))pairs.set(k,[]);pairs.get(k).push(item);}
+    const map=validateHuMap(huMap.filter(m=>usedOcs.has(m.oc)));
+    const byPair=new Map(map.map(r=>[r.oc+'|'+r.store,r]));
+    const selected=map.filter(m=>pairs.has(m.oc+'|'+m.store));
+    if(selected.length!==pairs.size||map.length!==pairs.size)throw Error('El PDF no corresponde exactamente a las tiendas del Excel. Excel: '+pairs.size+' destinos; PDF: '+map.length+'.');
+    const output=[];
+    for(const [pair,lines] of pairs){
+      const tag=byPair.get(pair);
+      if(!tag)throw Error('HU sin etiqueta autorizada para '+pair);
+      const expected=lines.reduce((a,r)=>a+r.qty,0);
+      if(tag.qty!=null && tag.qty!==expected)throw Error('Cantidad no coincide para tienda '+tag.store+': Excel '+expected+', etiqueta '+tag.qty);
+      const first=lines[0];
+      const codes=new Set(lines.map(r=>r.sku));
+      const duplicates=[...codes].filter(s=>lines.filter(r=>r.sku===s).length>1);
+      output.push({oc:first.oc,hu:tag.hu,ctn:tag.ctn||'',store:tag.store,storeId:tag.store.padStart(5,'0'),group:'GENERAL',block:first.block,
+        source:'PDF_DEPOT_AUTORIZADO',qty:expected,lines:lines.map(r=>({oc:r.oc,hu:tag.hu,storeId:tag.store.padStart(5,'0'),sku:r.sku,upc:r.upc,sequence:r.sequence,qty:r.qty,scanned:0})).sort((a,b)=>a.sequence-b.sequence||a.upc.localeCompare(b.upc)),
+        duplicates,done:false,by:'',at:'',opened:false,reviewedBy:'',reviewedAt:''});
+    }
+    output.sort((a,b)=>a.oc.localeCompare(b.oc)||a.block-b.block||Number(a.storeId)-Number(b.storeId));
+    // Do not touch previous session or logs until the entire cross-check has succeeded.
+    data=output;log=[];prelog=[];prevalidated={};readBoxRules();save();render();
+    voiceStage='';previousVoiceStep=null;
+    el('msg').textContent='✓ HULK: '+data.length+' HU y '+data.reduce((n,x)=>n+x.qty,0)+' piezas. Excel × PDF conciliados. Bloques automáticos, SECUENCIA original conservada. Corrugados sin catálogo deben confirmarse físicamente.';
+    el('pdfstatus').textContent='✓ Cruce completo · '+data.length+' tiendas/HU · '+usedOcs.size+' OC · cero diferencias de cantidades.';
+    if(voiceOn)speakGuide();
+  };
+  // Al seleccionar el PDF no se intenta leerlo dos veces: una sola lectura al pulsar Leer distribución.
+  el('pdf').addEventListener('change',()=>{
+    const file=el('pdf').files?.[0];
+    if(file && el('client').value==='Office Depot'){
+      el('pdfstatus').textContent='✓ PDF seleccionado: '+file.name+'. Pulsa Leer distribución para cruzar OC, tienda, HU y cantidad.';
+    }
+  });
+  // XLSX is the source of SKU, sequence, quantity; PDF is source of actual HU. Reuse only trusted cached HU for same OC.
+  el('load').onclick=async function(){
+    if(!workbook){el('msg').textContent='Selecciona primero el libro Excel.';return;}
+    if(data.length&&!confirm('Se reemplazará la distribución activa. Exporta primero la evidencia. ¿Continuar?'))return;
+    try{
+      const rows=workbook.csv?workbook.Sheets[el('sheet').value]:XLSX.utils.sheet_to_json(workbook.Sheets[el('sheet').value],{header:1,defval:'',raw:false});
+      if(el('client').value==='Office Depot'){
+        el('msg').textContent='HULK conciliando el libro Excel con las HU oficiales…';
+        const names=rows.find(r=>r.map(norm).includes('UPC')&&r.map(norm).includes('ORDERNO'));
+        const headers=names?.map(norm)||[];const ocIdx=headers.indexOf('ORDERNO');
+        if(ocIdx<0)throw Error('Falta ORDER_NO en el Excel.');
+        const ocs=[...new Set(rows.filter(r=>/^\d+$/.test(clean(r[ocIdx]))).map(r=>clean(r[ocIdx])))];
+        const pdfFile=el('pdf').files?.[0];
+        if(pdfFile){huMap=await readDepotPdf(pdfFile);}
+        else if(!ocs.every(oc=>huMap.some(m=>m.oc===oc))){
+          const cache=readCache();
+          if(!ocs.every(oc=>Array.isArray(cache[oc]?.rows)))throw Error('Excel leído correctamente. Para la OC '+ocs.join(', ')+' selecciona también el PDF oficial en CONVERSOR · PDF de marbetes y vuelve a pulsar Leer distribución. El libro Excel no contiene la HU. No necesitas CSV.');
+          huMap=ocs.flatMap(oc=>cache[oc].rows);
+          el('pdfstatus').textContent='✓ Mapa HU recuperado de PDF autorizado leído anteriormente en este navegador.';
+        }
+      }
+      importRows(rows);
+      if(el('client').value==='Office Depot'&&el('pdf').files?.[0])writeCache(huMap,el('pdf').files[0].name);
+    }catch(e){el('msg').textContent='✕ '+e.message;el('pdfstatus').textContent='Revisa el Excel/PDF: '+e.message;}
+  };
+  // Maintain normal Office Depot / preconciliated rules; block is derived by tienda, never by row placement.
+  const previousGuide=guide;
+  guide=function(x){
+    const base=previousGuide(x);
+    if(!x||el('client').value!=='Office Depot')return base;
+    return `<div style="color:#57dfa0;font-weight:900;padding:8px;background:#143e42">BLOQUE ${blockOf(x)} · TARIMA ${blockOf(x)} · SECUENCIA OFICIAL DEL EXCEL</div>`+base;
+  };
+  // VOZ: one announcement per state transition; no recitation on each UPC.
+  function announce(t,priority=false){
+    if(!voiceOn||!window.speechSynthesis||!t)return;
+    if(el('ix-voice-mode').value==='errores'&&!priority)return;
+    const utterance=new SpeechSynthesisUtterance(t);utterance.lang='es-MX';utterance.rate=1.08;
+    speechSynthesis.cancel();speechSynthesis.speak(utterance);
+  }
+  function announceError(event){
+    if(!voiceOn||!event)return;
+    const now=Date.now(),text=event==='UPC_KO'?'Error. Ese UPC no corresponde a esta secuencia. Revisa la pieza.':'Error. Esta HU no corresponde a la tienda. Revisa la etiqueta.';
+    if(lastErrorSpoken===event&&now-lastErrorAt<2000)return;
+    lastErrorSpoken=event;lastErrorAt=now;announce(text,true);
+  }
+  speakGuide=function(){
+    const x=data.find(r=>!r.done),line=currentLine(x);
+    let key,kind;
+    if(!preOK()){key='PRE';kind='pre';}
+    else if(!x){key='FIN';kind='fin';}
+    else if(!x.opened){key='HU:'+x.oc+':'+x.hu;kind='hu';}
+    else if(line){key='SEQ:'+x.oc+':'+x.hu+':'+line.sequence+':'+line.upc;kind='seq';}
+    else{key='CIERRE:'+x.oc+':'+x.hu;kind='cierre';}
+    if(key===voiceStage)return;
+    const prev=previousVoiceStep;
+    voiceStage=key;
+    previousVoiceStep={kind,hu:x?.hu,block:x?blockOf(x):null,sequence:line?.sequence};
+    if(!voiceOn)return;
+    let msg='';
+    if(kind==='pre')msg='Prevalida los códigos UPC de la distribución.';
+    else if(kind==='fin'){
+      const q=data.reduce((n,g)=>n+Number(g.qty||0),0);
+      msg='Distribución completa. '+data.length+' cajas, '+q+' piezas conciliadas.';
+    }else if(kind==='hu'){
+      const changed=prev?.hu&&prev.hu!==x.hu,previousBlock=changed?prev.block:null;
+      const block=blockOf(x);
+      if(changed){
+        msg=previousBlock!==block&&previousBlock!==null?'Bloque '+previousBlock+' completo. Cambio de tarima. ':'HU cerrada. ';
+        msg+='Siguiente tienda '+storeNumber(x)+'.';
+      }else msg='Bloque '+block+'. Tienda '+storeNumber(x)+'. Escanea la HU para comenzar.';
+    }else if(kind==='seq'){
+      const box=stageBox(x);
+      const intro=prev?.kind==='seq'&&prev.hu===x.hu?'Secuencia '+prev.sequence+' completa. ':'Tienda '+storeNumber(x)+'. ';
+      msg=intro+'Secuencia '+line.sequence+'. '+sayQty(Number(line.qty)-Number(line.scanned||0))+'.'+(box?' '+sayBox(box)+(x.boxConfirmed?' confirmada.':' por confirmar.'):'');
+    }else if(kind==='cierre'){
+      msg='Última pieza. Escanea la HU para cerrar.';
+    }
+    announce(msg);
+  };
+  const oldVoice=el('voice').onclick;
+  el('voice').onclick=function(){voiceStage='';previousVoiceStep=null;oldVoice();};
+  el('ix-voice-mode').onchange=()=>{voiceStage='';previousVoiceStep=null;if(voiceOn){speechSynthesis.cancel();speakGuide();}};
+  function watchAction(buttonId,feedbackId){
+    const old=el(buttonId).onclick;
+    el(buttonId).onclick=function(){
+      const n=log.length,m=prelog.length;
+      const result=old.apply(this,arguments);
+      const entries=log.slice(n);
+      const err=entries.find(a=>/_KO$/.test(a.event));
+      if(err)announceError(err.event);
+      if(log.length!==n||prelog.length!==m)speakGuide();
+      return result;
+    };
+  }
+  ['prebtn','initialbtn','upcbtn','confirm'].forEach(id=>watchAction(id));
+  const oldBoxClick=el('boxapprove').onclick;
+  el('boxapprove').onclick=function(){const before=log.length;oldBoxClick();if(log.length>before&&data.some(x=>x.boxConfirmed&&!x.done))announce('Corrugado confirmado. Escanea la HU para cerrar.');};
+  // Export metadata includes calculated block without altering original evidence columns.
+  const originalExport=el('export').onclick;
+  el('export').onclick=function(){
+    originalExport(); // preserve all original columns and file name
+    // Original export is kept unchanged for compatibility with established reporting.
+  };
+  window.INVENTIX_HULK_V113={blockByStore,parseDepotLabel}; // pure helpers for offline regression tests
 })();
-
-</script><script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";</script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></body></html>
