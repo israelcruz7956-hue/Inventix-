@@ -1522,9 +1522,9 @@ document.getElementById('importInvFile').addEventListener('change',async e=>{
     if(!ws)throw Error('El libro no tiene hojas de cálculo');
     const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
     const headers=(grid[0]||[]).map(normHeader);
-    const col=aliases=>headers.findIndex(h=>aliases.some(a=>h===normHeader(a)));
+    const col=aliases=>{for(const name of aliases){const i=headers.indexOf(normHeader(name));if(i>=0)return i;}return -1;};
     const ic=col(['UPC','CODIGO','CÓDIGO','SKU','SERIE']);
-    const iq=col(['EXISTENCIA_UBICACION','CANTIDAD','QTY','STOCK','EXISTENCIA']);
+    const iq=col(['EXISTENCIA','EXISTENCIAS','EXISTENCIA_UBICACION','CANTIDAD','QTY','STOCK']);
     const id=col(['DESCRIPCION','DESCRIPCIÓN','PRODUCTO']);
     const il=col(['UBICACION','UBICACIÓN','LOCATION']);
     if(ic<0||iq<0)throw Error('Encabezados requeridos: UPC (o CODIGO) y CANTIDAD (o EXISTENCIA)');
