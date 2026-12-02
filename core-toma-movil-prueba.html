@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.12 · Toma física móvil y conciliación</title>
+<title>INVENTIX Core v1.10.12.1 · Toma física móvil guiada</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -153,6 +153,8 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 #physicalMobile .pm-grid > div{min-width:0}
 #physicalMobile .pm-grid .pm-wide{grid-column:1/-1}
 #physicalMobile input,#physicalMobile select{font-size:16px}
+#physicalMobile .pm-guide{border-left:4px solid #35b7ed;font-size:13px;margin-top:9px}
+#physicalMobile .pm-active-field{outline:2px solid #38bdf8;outline-offset:2px}
 #physicalMobile .pm-field-btn{width:100%;margin:5px 0 0;min-height:44px;font-size:13px}
 #physicalMobile .pm-status{white-space:pre-wrap;padding:12px;margin:10px 0;border:1px solid #375679;border-radius:10px;line-height:1.5;font-size:12px;background:#0b2139;overflow-wrap:anywhere}
 #physicalMobile .pm-status.good{border-color:#1A9A54;background:#113b2b;color:#bdf5ce}
@@ -180,7 +182,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.12 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
+  <div class="sub">v1.10.12.1 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -572,6 +574,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <div class="pm-kpi"><strong id="pmFindings">0</strong><span>Hallazgos fuera de base</span></div>
     </div>
     <div id="pmBaseInfo" class="note" style="margin-top:9px">Comprobando inventario de CORE…</div>
+    <div id="pmAutoGuide" class="pm-status pm-guide" role="status" aria-live="polite">Flujo guiado: Ubicación → UPC → Cantidad → Confirmar. Usa Enter para avanzar cuando captures manualmente.</div>
     <label for="pmSession">Jornada de inventario</label><select id="pmSession"></select>
     <div class="pm-buttons">
       <button type="button" class="btn ghost" id="pmNewSession">➕ Nueva jornada</button>
@@ -3683,8 +3686,9 @@ refreshDistEmployee();renderEmployeeList();
  function status(){
    const code=clean(get('pmCode').value),loc=clean(get('pmLoc').value);
    if(!code||!loc){get('pmMatch').className='pm-status';get('pmMatch').textContent='Escanea ubicación y UPC. Si no aparecen en CORE, puedes capturarlos sin papel.';get('pmUnknown').classList.toggle('visible',forced);return;}
-   const info=stateForInputs();const unknown=info.type!=='EN_BASE'||forced;
-   get('pmMatch').className='pm-status '+(unknown?'warn':'good');
+   const info=stateForInputs();
+   const unknown=forced||!info.desc; // No pedir descripción para UPC conocido aunque su ubicación sea nueva.
+   get('pmMatch').className='pm-status '+(info.type==='EN_BASE'?'good':'warn');
    get('pmMatch').textContent=info.label+(info.desc?'\nProducto: '+info.desc:'')+(info.expected!==null?'\nExistencia en esta ubicación: '+info.expected+' piezas':'')+'\nCantidad física: indica la cantidad y confirma para registrar.';
    get('pmUnknown').classList.toggle('visible',unknown);
    if(info.desc&&!get('pmDesc').value.trim())get('pmDesc').value=info.desc;
@@ -3741,7 +3745,7 @@ refreshDistEmployee();renderEmployeeList();
    if(!persist()){session.records.pop();return;}
    setFeedback('✓ CAPTURA GUARDADA · '+qty+' pieza(s) · '+location+(category!=='EN_BASE'?'\n⚠ Hallazgo pendiente para conciliación. No modifica CORE.':'\nRegistro físico separado del saldo oficial.'),category==='EN_BASE'?'good':'warn');
    forced=false;get('pmCode').value='';get('pmQty').value='1';get('pmMode').value='SUMA';get('pmDesc').value='';get('pmNote').value='';
-   status();render();get('pmCode').focus();
+   status();render();focusStep('pmCode','✓ Guardado. Escanea otro UPC en la misma ubicación o cambia la ubicación cuando termines esa zona.');
  }
  async function exportExcel(){
    const session=active(),records=session?.records||[];
@@ -3819,6 +3823,70 @@ refreshDistEmployee();renderEmployeeList();
  get('pmUser').addEventListener('change',()=>{book.user=get('pmUser').value.trim();persist()});
  get('pmChannel').addEventListener('change',()=>{book.channel=get('pmChannel').value;persist()});
  get('pmLoc').addEventListener('change',()=>{book.location=clean(get('pmLoc').value);persist()});
+
+ // v1.10.12.1 · Navegación guiada no destructiva.
+ // La cámara universal cierra su visor y dispara INPUT/CHANGE; al recibir CHANGE saltamos
+ // al campo apropiado. Los campos manuales avanzan con Enter para no cortar texto a medias.
+ function focusStep(id,message){
+   const target=get(id),label=get('pmAutoGuide');
+   if(!target)return;
+   if(label&&message)label.textContent=message;
+   get('physicalMobile')?.querySelectorAll('.pm-active-field').forEach(e=>e.classList.remove('pm-active-field'));
+   target.classList.add('pm-active-field');
+   requestAnimationFrame(()=>{
+     if(!document.hidden && get('physicalMobile')?.classList.contains('on')){
+       target.focus({preventScroll:false});
+       if(id==='pmQty'&&typeof target.select==='function')target.select();
+     }
+   });
+ }
+ function goAfterLocation(){
+   if(!clean(get('pmLoc').value)){focusStep('pmLoc','Primero escanea o escribe la ubicación física.');return;}
+   focusStep('pmCode','Ubicación registrada: '+clean(get('pmLoc').value)+'. Ahora escanea o escribe el UPC.');
+ }
+ function goAfterCode(){
+   if(!clean(get('pmLoc').value)){focusStep('pmLoc','Falta la ubicación. Regístrala antes de contar el producto.');return;}
+   if(!clean(get('pmCode').value)){focusStep('pmCode','Escanea o escribe un UPC para continuar.');return;}
+   status();
+   const info=stateForInputs();
+   // Si existe la descripción, no exigimos observaciones por ubicaciones nuevas.
+   // La clasificación de hallazgo se conserva en la evidencia para conciliación.
+   if(forced){
+     focusStep('pmNote','Incidencia manual: indica la observación o motivo y pulsa Enter.');return;
+   }
+   if(!info.desc && !get('pmDesc').value.trim()){
+     focusStep('pmDesc','UPC sin descripción en la base: identifica el artículo si puedes y pulsa Enter.');return;
+   }
+   focusStep('pmQty','Producto identificado: registra la cantidad física y pulsa Enter para confirmar.');
+ }
+ function goAfterDescription(){
+   focusStep('pmNote','Observación opcional: registra cualquier hallazgo o pulsa Enter para continuar.');
+ }
+ function goAfterNote(){
+   focusStep('pmQty','Indica la cantidad física y pulsa Enter para confirmar el conteo.');
+ }
+ function onEnter(id,fn){
+   get(id).addEventListener('keydown',e=>{
+     if(e.key!=='Enter'||e.isComposing)return;
+     e.preventDefault();
+     fn();
+   });
+ }
+ // Lector tipo pistola/Bluetooth que envía Enter y entrada manual.
+ onEnter('pmUser',()=>focusStep('pmChannel','Selecciona el canal y continúa con la ubicación.'));
+ onEnter('pmLoc',goAfterLocation);
+ onEnter('pmCode',goAfterCode);
+ onEnter('pmDesc',goAfterDescription);
+ onEnter('pmNote',goAfterNote);
+ onEnter('pmQty',save);
+ // La cámara universal entrega un valor completo y dispara CHANGE.
+ // Los eventos CHANGE solo hacen saltar ubicación y UPC; no interrumpen descripción/cantidad a media captura.
+ get('pmLoc').addEventListener('change',goAfterLocation);
+ get('pmCode').addEventListener('change',goAfterCode);
+ get('pmChannel').addEventListener('change',()=>{
+   if(!clean(get('pmLoc').value))focusStep('pmLoc','Canal seleccionado. Ahora escanea o escribe la ubicación.');
+ });
+ get('pmNewSession').addEventListener('click',()=>focusStep('pmLoc','Nueva jornada: selecciona la ubicación donde iniciarás el conteo.'));
  render();status();
 })();
 </script>
