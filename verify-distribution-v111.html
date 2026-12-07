@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INVENTIX VERIFY DISTRIBUTION v1.13.8 · HULK</title><style>body{margin:0;background:#08192f;color:#eef4ff;font:15px system-ui}main{max-width:920px;margin:auto;padding:18px}h1{color:#f9b026}section{background:#112b4a;padding:17px;margin:14px 0;border-radius:12px}button,input,select{font:inherit;padding:10px;border-radius:8px}button{background:#f9b026;color:#08192f;border:0;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.35;cursor:not-allowed}input,select{background:#071a30;color:white;border:1px solid #446280}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #36506e;text-align:left}small{color:#9fb4d4}.ok{color:#57dfa0}.bad{color:#ff9b9b}.pill{background:#234c70;padding:5px 9px;border-radius:9px}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:170px}#msg{white-space:pre-wrap}label{display:block;margin:8px 0}strong{color:#f9b026}.dict-store{font-size:1.65rem;font-weight:800;display:inline-block;margin:8px 0}.dict-total{font-size:1.10rem;font-weight:800;color:#f9b026}.dict-number{font-size:2rem;font-weight:900}#progress{font-size:1.2rem}#next.hu-success{background:#14532d;border-radius:12px;outline:3px solid #57dfa0}#next.hu-success>div{background:#14532d!important;border-color:#57dfa0!important}#huSignal{padding:12px;border-radius:8px;font-size:1.4rem;font-weight:800;margin:8px 0}#huSignal[hidden]{display:none}#huSignal.success{background:#14532d;color:#dcfce7}#huSignal.error{background:#7f1d1d;color:#fff}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INVENTIX VERIFY DISTRIBUTION v1.13.9 · HULK</title><style>body{margin:0;background:#08192f;color:#eef4ff;font:15px system-ui}main{max-width:920px;margin:auto;padding:18px}h1{color:#f9b026}section{background:#112b4a;padding:17px;margin:14px 0;border-radius:12px}button,input,select{font:inherit;padding:10px;border-radius:8px}button{background:#f9b026;color:#08192f;border:0;font-weight:700;cursor:pointer;margin:3px}button:disabled{opacity:.35;cursor:not-allowed}input,select{background:#071a30;color:white;border:1px solid #446280}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #36506e;text-align:left}small{color:#9fb4d4}.ok{color:#57dfa0}.bad{color:#ff9b9b}.pill{background:#234c70;padding:5px 9px;border-radius:9px}.grid{display:flex;gap:10px;flex-wrap:wrap}.grid>*{flex:1;min-width:170px}#msg{white-space:pre-wrap}label{display:block;margin:8px 0}strong{color:#f9b026}.dict-store{font-size:1.65rem;font-weight:800;display:inline-block;margin:8px 0}.dict-total{font-size:1.10rem;font-weight:800;color:#f9b026}.dict-number{font-size:2rem;font-weight:900}#progress{font-size:1.2rem}#next.hu-success{background:#14532d;border-radius:12px;outline:3px solid #57dfa0}#next.hu-success>div{background:#14532d!important;border-color:#57dfa0!important}#huSignal{padding:12px;border-radius:8px;font-size:1.4rem;font-weight:800;margin:8px 0}#huSignal[hidden]{display:none}#huSignal.success{background:#14532d;color:#dcfce7}#huSignal.error{background:#7f1d1d;color:#fff}
 /* VERIFY v1.13 · HULK: voz inteligente, bloques y validación contra PDF. */
 [hidden]{display:none!important}
 .ix-loaded{border:1px solid #e7ab42;background:#102d4d}
@@ -312,14 +312,15 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
   }localStorage.setItem(huCacheKey,JSON.stringify(cache));}
   function validateHuMap(rows){
     if(!rows.length)throw Error('El PDF no contiene HU reconocibles');
-    const pair=new Set(),codes=new Set();
+    const pair=new Map(),codes=new Set();
     for(const x of rows){
       if(!/^\d+$/.test(x.oc)||!/^\d+$/.test(x.store)||!/^B\d{13}$/.test(x.hu))throw Error('OC, tienda o HU inválidos en PDF');
       const k=x.oc+'|'+x.store;
-      if(pair.has(k))throw Error('Tienda '+x.store+' con varias HU en la misma OC: requiere revisión.');
+      if(!pair.has(k))pair.set(k,[]);pair.get(k).push(x);
       if(codes.has(x.hu))throw Error('HU '+x.hu+' repetida en el PDF.');
-      pair.add(k);codes.add(x.hu);
+      codes.add(x.hu);
     }
+    for(const [k,tags] of pair){if(tags.length>1 || tags.some(t=>t.boxTotal>1)){if(tags.some(t=>t.boxTotal!==tags.length||!Number.isInteger(t.boxNo)||t.boxNo<1||t.boxNo>tags.length)||new Set(tags.map(t=>t.boxNo)).size!==tags.length)throw Error("Numeración de cajas incompleta o repetida: "+k);}}
     return rows;
   }
   function parseDepotLabel(text,number){
@@ -351,7 +352,10 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
     blockByStore(store);
     const quantity=Number(qtyHit[1]);
     if(!Number.isInteger(quantity)||quantity<=0)throw Error('Cantidad inválida en PDF página '+number);
-    return {oc,store,hu,ctn,qty:quantity,page:number};
+    const nums=items.filter(i=>/^\d{1,3}$/.test(String(i.str).trim()) && Number(i.height||0)>=20 && Number(i.height||0)<=28).sort((a,b)=>(a.transform?.[4]||0)-(b.transform?.[4]||0));
+    const tail=smallCandidates.slice(-3); const boxNo=Number(nums.length===2?nums[0].str:tail[0]),boxTotal=Number(nums.length===2?nums[1].str:tail[1]);
+    if(!Number.isInteger(boxNo)||!Number.isInteger(boxTotal)||boxNo<1||boxTotal<boxNo)throw Error('Numeración de caja no reconocible: página '+number);
+    return {oc,store,hu,ctn,qty:quantity,page:number,boxNo,boxTotal};
   }
   async function readDepotPdf(file){
     if(!file)throw Error('Selecciona el PDF oficial de etiquetas de la orden. No se pueden inventar HU desde Excel.');
@@ -400,28 +404,36 @@ $('camstop').onclick=async()=>{try{if(scanner?.isScanning)await scanner.stop()}f
     const pairs=new Map();
     for(const item of parts){const k=item.oc+'|'+item.store;if(!pairs.has(k))pairs.set(k,[]);pairs.get(k).push(item);}
     const map=validateHuMap(huMap.filter(m=>usedOcs.has(m.oc)));
-    const byPair=new Map(map.map(r=>[r.oc+'|'+r.store,r]));
-    const selected=map.filter(m=>pairs.has(m.oc+'|'+m.store));
-    if(selected.length!==pairs.size||map.length!==pairs.size)throw Error('El PDF no corresponde exactamente a las tiendas del Excel. Excel: '+pairs.size+' destinos; PDF: '+map.length+'.');
+    const byPair=new Map();for(const tag of map){const k=tag.oc+'|'+tag.store;if(!byPair.has(k))byPair.set(k,[]);byPair.get(k).push(tag);}
+    if(byPair.size!==pairs.size||[...byPair.keys()].some(k=>!pairs.has(k)))throw Error('El PDF no corresponde exactamente a las tiendas del Excel.');
     const output=[];
-    for(const [pair,lines] of pairs){
-      const tag=byPair.get(pair);
-      if(!tag)throw Error('HU sin etiqueta autorizada para '+pair);
-      const expected=lines.reduce((a,r)=>a+r.qty,0);
-      if(tag.qty!=null && tag.qty!==expected)throw Error('Cantidad no coincide para tienda '+tag.store+': Excel '+expected+', etiqueta '+tag.qty);
+    for(const [pair,original] of pairs){
+      const tags=byPair.get(pair).sort((a,b)=>(a.boxNo||1)-(b.boxNo||1));
+      const total=original.reduce((a,r)=>a+r.qty,0);
+      if(tags.some(t=>!Number.isInteger(t.qty))||tags.reduce((a,t)=>a+t.qty,0)!==total)throw Error('Cantidad no coincide para '+pair);
+      let allocations;
+      if(tags.length===1)allocations=[original];
+      else {
+        let pos=0;allocations=tags.map(t=>{let sum=0,ls=[];while(pos<original.length&&sum<t.qty){const r=original[pos++];sum+=r.qty;ls.push(r);}if(sum!==t.qty)throw Error('Asignación multi-HU no demostrada por renglones completos: '+pair+' caja '+t.boxNo);return ls;});
+        if(pos!==original.length)throw Error('Partidas sin asignar: '+pair);
+        const detail=tags.map((t,i)=>'Caja '+t.boxNo+' · '+t.hu+' · '+allocations[i].map(r=>'Sec '+r.sequence+' SKU '+r.sku+' × '+r.qty).join(', ')).join('\n');
+        if(!confirm('Confirma correspondencia física de cajas según orden original del Excel: '+pair+'\n'+detail))throw Error('Asignación multi-HU no autorizada: '+pair);
+      }
+      for(let j=0;j<tags.length;j++){const tag=tags[j],lines=allocations[j],expected=tag.qty;
       const first=lines[0];
       const codes=new Set(lines.map(r=>r.sku));
       const duplicates=[...codes].filter(s=>lines.filter(r=>r.sku===s).length>1);
       output.push({oc:first.oc,hu:tag.hu,ctn:tag.ctn||'',store:tag.store,storeId:tag.store.padStart(5,'0'),group:'GENERAL',block:first.block,
-        source:'PDF_DEPOT_AUTORIZADO',qty:expected,lines:lines.map(r=>({oc:r.oc,hu:tag.hu,storeId:tag.store.padStart(5,'0'),sku:r.sku,upc:r.upc,sequence:r.sequence,qty:r.qty,scanned:0})).sort((a,b)=>a.sequence-b.sequence||a.upc.localeCompare(b.upc)),
+        source:'PDF_DEPOT_AUTORIZADO',boxNo:tag.boxNo||1,boxTotal:tag.boxTotal||1,qty:expected,lines:lines.map(r=>({oc:r.oc,hu:tag.hu,storeId:tag.store.padStart(5,'0'),sku:r.sku,upc:r.upc,sequence:r.sequence,qty:r.qty,scanned:0})).sort((a,b)=>a.sequence-b.sequence||a.upc.localeCompare(b.upc)),
         duplicates,done:false,by:'',at:'',opened:false,reviewedBy:'',reviewedAt:''});
+      }
     }
-    output.sort((a,b)=>a.oc.localeCompare(b.oc)||a.block-b.block||Number(a.storeId)-Number(b.storeId));
+    output.sort((a,b)=>a.oc.localeCompare(b.oc)||a.block-b.block||Number(a.storeId)-Number(b.storeId)||(a.boxNo||1)-(b.boxNo||1));
     // Do not touch previous session or logs until the entire cross-check has succeeded.
     data=output;log=[];prelog=[];prevalidated={};readBoxRules();save();render();
     voiceStage='';previousVoiceStep=null;
     el('msg').textContent='✓ HULK: '+data.length+' HU y '+data.reduce((n,x)=>n+x.qty,0)+' piezas. Excel × PDF conciliados. Bloques automáticos, SECUENCIA original conservada. Corrugados sin catálogo deben confirmarse físicamente.';
-    el('pdfstatus').textContent='✓ Cruce completo · '+data.length+' tiendas/HU · '+usedOcs.size+' OC · cero diferencias de cantidades.';
+    el('pdfstatus').textContent='✓ Cruce completo · '+pairs.size+' tiendas · '+data.length+' HU · '+usedOcs.size+' OC · cero diferencias de cantidades.';
     if(voiceOn)speakGuide();
   };
   // Al seleccionar el PDF no se intenta leerlo dos veces: una sola lectura al pulsar Leer distribución.
