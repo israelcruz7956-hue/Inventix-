@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.12.1 · Toma física móvil guiada</title>
+<title>INVENTIX Core v1.10.12.2 · Salidas y conciliación guiada</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -182,7 +182,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.12.1 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
+  <div class="sub">v1.10.12.2 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -273,6 +273,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 <section id="exit" class="page">
   <div class="card">
     <h2>Registrar salida</h2>
+    <div class="note">Si el inventario heredado no alcanza, la salida física puede registrarse como PENDIENTE DE CONCILIACIÓN con motivo. No descuenta existencias hasta revisión.</div>
     <div class="grid2">
       <div><label>Folio OV</label><input id="sOV" placeholder="OV / Pedido"></div>
       <div><label>Documento salida</label><input id="sDoc" placeholder="Factura / remisión"></div>
@@ -286,6 +287,26 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
     </div>
     <label>Picker</label><input id="sUser" placeholder="Nombre">
     <button id="saveExit" class="btn primary">✅ Guardar salida</button>
+  </div>
+
+  <div class="card" id="ixStockReconcile">
+    <h2>⚠ Salida sin stock · contar y ajustar</h2>
+    <p class="note">Primero se conserva la salida PENDIENTE, sin descontar. Cuenta físicamente la ubicación y registra el conteo. Un responsable debe autorizar el ajuste antes de aplicar la salida. La evidencia se conserva en Kardex.</p>
+    <label for="ixPendingChoose">Salidas pendientes</label><select id="ixPendingChoose"><option value="">Sin pendientes</option></select>
+    <div id="ixPendingSummary" class="note" style="white-space:pre-wrap;margin:8px 0">No hay salida seleccionada.</div>
+    <label for="ixCountMoment">¿Cuándo se contó la ubicación?</label>
+    <select id="ixCountMoment"><option value="ANTES">ANTES de retirar las piezas</option><option value="DESPUES">DESPUÉS de retirar las piezas de la salida</option></select>
+    <div class="grid2">
+      <div><label for="ixPhysCount">Piezas físicas encontradas</label><input id="ixPhysCount" type="number" inputmode="numeric" min="0" step="1" placeholder="Conteo real"></div>
+      <div><label for="ixCountBy">Quién contó</label><input id="ixCountBy" placeholder="Colaborador"></div>
+    </div>
+    <label for="ixCountNote">Evidencia / motivo del ajuste</label><input id="ixCountNote" placeholder="Tarima, ubicación anterior, folio de movimiento…">
+    <button type="button" id="ixSaveCount" class="btn secondary" style="width:100%;margin:6px 0">💾 Registrar conteo · sin ajustar</button>
+    <div id="ixStockPreview" class="note" style="white-space:pre-wrap;margin:8px 0">El cálculo aparecerá al registrar un conteo.</div>
+    <label for="ixAdjustmentAuth">Quién autoriza el ajuste (supervisor)</label><input id="ixAdjustmentAuth" placeholder="Nombre del responsable autorizador">
+    <button type="button" id="ixApplyCount" class="btn primary" style="width:100%;margin-top:8px">✅ Autorizar ajuste y aplicar salida pendiente</button>
+    <div id="ixStockResult" class="note" role="status" aria-live="polite" style="white-space:pre-wrap;margin-top:8px">La salida permanece PENDIENTE hasta cerrar la conciliación.</div>
+    <p class="note">La autorización es nominal y queda registrada, pero la aplicación aún no verifica identidades contra un servidor. No compartas el dispositivo desbloqueado entre autorizadores.</p>
   </div>
 </section>
 
@@ -1115,8 +1136,12 @@ function addMovement(type, code, quantity, location, user, desc='', reference=''
 
   // Prevención de doble toque: misma operación exacta en una ventana corta.
   const last=state.kardex[0];
-  if(last && last.type===type && last.code===code && Number(last.qty)===quantity &&
-     String(last.reference||'')===reference && (Date.now()-new Date(last.time).getTime())<3000){
+  if(last && (last.type===type||(type==='SALIDA'&&last.type==='SALIDA PENDIENTE')) && last.code===code && Number(last.qty)===quantity &&
+     String(last.reference||'')===reference && String(last.location||'').trim().toUpperCase()===String(location||'').trim().toUpperCase() &&
+     (Date.now()-new Date(last.time).getTime())<3000){
+    if(type==='SALIDA'&&last.type==='SALIDA PENDIENTE'&&last.status==='PENDIENTE_CONCILIACION'){
+      toast('Salida pendiente ya registrada; continúa el conteo.');ixOpenPending(last);return 'PENDIENTE';
+    }
     toast('Movimiento duplicado evitado',true);
     return false;
   }
@@ -1129,11 +1154,35 @@ function addMovement(type, code, quantity, location, user, desc='', reference=''
     const loc=location||'SIN UBICACIÓN';
     prod.locations[loc]=(prod.locations[loc]||0)+quantity;
   } else {
-    if(prod.qty < quantity) { toast('Stock insuficiente',true); return false; }
-    prod.qty -= quantity;
-    const loc=location||'SIN UBICACIÓN';
-    const locQty=prod.locations[loc]||0;
-    if(locQty < quantity) { toast('Stock insuficiente en esa ubicación',true); return false; }
+    const loc=String(location||'').trim().toUpperCase()||'SIN UBICACIÓN';
+    const locQty=Number(prod.locations[loc]||0);
+    const globalQty=Number(prod.qty||0);
+    if(globalQty<quantity || locQty<quantity){
+      // No inventa existencias. Si hay una salida física real, se conserva como incidencia
+      // pendiente de conciliación, con folio, responsable, ubicación y motivo obligatorio.
+      if(!String(location||'').trim()||!String(user||'').trim()){
+        toast('Para salida con stock insuficiente captura ubicación y responsable',true);return false;
+      }
+      const question='STOCK POR ACLARAR\nUPC: '+code+'\nUbicación: '+loc+
+        '\nDisponible ubicación: '+locQty+'; disponible global: '+globalQty+'; salida: '+quantity+
+        '\n\n¿Registrar SALIDA PENDIENTE de conciliación SIN descontar existencias?';
+      if(!confirm(question))return false;
+      const reason=prompt('Motivo obligatorio de la salida pendiente (ej. ubicación heredada incorrecta):');
+      if(reason===null||!reason.trim()){toast('Falta motivo; salida no registrada',true);return false;}
+      const existingPending=ixPendingItems().find(m=>m.code===code&&m.location===loc&&m.reference===reference&&Number(m.qty)===quantity);
+      if(existingPending){toast('Ya existe salida pendiente para esta OV; abrir conteo.',true);ixOpenPending(existingPending);return 'PENDIENTE';}
+      const pending={
+        id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),
+        type:'SALIDA PENDIENTE',code,desc:prod.desc,qty:quantity,location:loc,user:String(user).trim(),
+        reference,documentNo,time:nowISO(),balance:globalQty,stockApplied:false,
+        status:'PENDIENTE_CONCILIACION',observation:'SIN STOCK VALIDADO. '+reason.trim(),
+        availableInLocation:locQty,availableGlobal:globalQty
+      };
+      state.kardex.unshift(pending);
+      save();toast('Salida registrada PENDIENTE. Cuenta la ubicación para el ajuste.');
+      ixOpenPending(pending);return 'PENDIENTE';
+    }
+    prod.qty=globalQty-quantity;
     prod.locations[loc]=locQty-quantity;
   }
 
@@ -1307,9 +1356,137 @@ document.getElementById('saveEntry').addEventListener('click',()=>{
 document.getElementById('saveExit').addEventListener('click',()=>{
   const btn=document.getElementById('saveExit'); btn.disabled=true;
   const ok=addMovement('SALIDA',sCode.value,sQty.value,sLoc.value,sUser.value,'',sOV.value,sDoc.value);
-  if(ok){ sQty.value=''; }
+  if(ok===true){ sQty.value=''; }
   setTimeout(()=>btn.disabled=false,800);
 });
+
+// INVENTIX · conciliación asistida de salidas sin stock.
+// La evidencia se conserva sin crear inventario ficticio ni alterar movimientos previos.
+function ixPendingItems(){
+  return (state.kardex||[]).filter(m=>m.type==='SALIDA PENDIENTE'&&m.status==='PENDIENTE_CONCILIACION');
+}
+function ixGetPending(){
+  const id=document.getElementById('ixPendingChoose').value;
+  return (state.kardex||[]).find(m=>m.id===id&&m.type==='SALIDA PENDIENTE'&&m.status==='PENDIENTE_CONCILIACION');
+}
+function ixRefreshPending(preferId=''){
+  const sel=document.getElementById('ixPendingChoose');if(!sel)return;
+  const prev=preferId||sel.value;
+  const pending=ixPendingItems();sel.replaceChildren();
+  const blank=document.createElement('option');blank.value='';blank.textContent='Selecciona salida pendiente';sel.appendChild(blank);
+  for(const m of pending){
+    const opt=document.createElement('option');opt.value=m.id;
+    opt.textContent=`${m.reference||'SIN OV'} · ${m.code} · ${m.location} · ${m.qty} pzas`;
+    sel.appendChild(opt);
+  }
+  sel.value=pending.some(x=>x.id===prev)?prev:(pending.length?pending[0].id:'');
+  ixLoadPendingView();
+}
+function ixOpenPending(pending){
+  ixRefreshPending(pending.id);
+  const panel=document.getElementById('ixStockReconcile');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  const input=document.getElementById('ixPhysCount');
+  if(input)input.focus({preventScroll:true});
+}
+function ixLoadPendingView(){
+  const p=ixGetPending(),summary=document.getElementById('ixPendingSummary');
+  const result=document.getElementById('ixStockResult');
+  if(!p){summary.textContent='No hay salida pendiente seleccionada.';document.getElementById('ixStockPreview').textContent='Sin conteo.';return;}
+  const prod=state.inventory[p.code]||{qty:0,locations:{}};
+  const locStock=Number((prod.locations||{})[p.location]||0);
+  summary.textContent=`OV ${p.reference||'SIN FOLIO'} · UPC ${p.code}\nUbicación ${p.location} · Salida ${p.qty} piezas\nSistema: ubicación ${locStock}, total UPC ${Number(prod.qty||0)}.\nLa salida aún NO ha descontado inventario.`;
+  document.getElementById('ixCountBy').value=p.verification?.countedBy||p.user||'';
+  document.getElementById('ixCountNote').value=p.verification?.reason||'';
+  document.getElementById('ixPhysCount').value=p.verification?.count??'';
+  document.getElementById('ixCountMoment').value=p.verification?.moment||'ANTES';
+  result.textContent=p.verification?'Conteo registrado · pendiente de autorización.':'Pendiente de conteo físico.';
+  ixShowAdjustmentPreview();
+}
+function ixCalculateAdjustment(p){
+  const count=Number(document.getElementById('ixPhysCount').value);
+  const moment=document.getElementById('ixCountMoment').value;
+  const prod=state.inventory[p.code]||{code:p.code,desc:p.desc||p.code,qty:0,locations:{}};
+  const existingLoc=Number((prod.locations||{})[p.location]||0);
+  const existingTotal=Number(prod.qty||0);
+  const targetBefore=count+(moment==='DESPUES'?Number(p.qty):0);
+  const delta=targetBefore-existingLoc;
+  const totalBefore=existingTotal+delta;
+  return {count,moment,prod,existingLoc,existingTotal,targetBefore,delta,totalBefore,after:totalBefore-Number(p.qty)};
+}
+function ixShowAdjustmentPreview(){
+  const p=ixGetPending(),out=document.getElementById('ixStockPreview');
+  if(!p){out.textContent='Sin pendiente seleccionado.';return;}
+  if(document.getElementById('ixPhysCount').value===''){out.textContent='Captura las piezas encontradas para calcular el ajuste.';return;}
+  const z=ixCalculateAdjustment(p);
+  if(!Number.isSafeInteger(z.count)||z.count<0){out.textContent='Conteo inválido: utiliza piezas enteras desde cero.';return;}
+  out.textContent=`Existencia anterior en ubicación: ${z.existingLoc}\nConteo ${z.moment==='ANTES'?'antes':'después'} de salida: ${z.count}\nExistencia comprobada antes de salida: ${z.targetBefore}\nAjuste propuesto: ${z.delta>0?'+':''}${z.delta} piezas\nDespués de aplicar salida: ubicación ${z.targetBefore-p.qty}, total UPC ${z.after}.\nNo se mueve stock hasta autorizar.`;
+}
+function ixReadVerification(){
+  const p=ixGetPending();if(!p)throw Error('Selecciona la salida pendiente.');
+  const countInput=document.getElementById('ixPhysCount').value;
+  const countedBy=document.getElementById('ixCountBy').value.trim();
+  const reason=document.getElementById('ixCountNote').value.trim();
+  if(!countInput.trim())throw Error('Falta registrar el conteo físico.');
+  const z=ixCalculateAdjustment(p);
+  if(!Number.isSafeInteger(z.count)||z.count<0||z.count>9999999)throw Error('Cantidad física inválida.');
+  if(!countedBy)throw Error('Identifica a quien realizó el conteo.');
+  if(!reason)throw Error('Registra la evidencia o motivo que justifica el ajuste.');
+  return {p,z,verification:{count:z.count,moment:z.moment,countedBy,reason,at:new Date().toISOString(),referenceBefore:z.targetBefore}};
+}
+function ixStorePendingVerification(){
+  const msg=document.getElementById('ixStockResult');
+  try{
+    const {p,verification}=ixReadVerification();
+    p.verification=verification;
+    save();msg.textContent='✓ Conteo guardado para conciliación. No se cambió el inventario. Falta autorización.';
+    ixShowAdjustmentPreview();
+  }catch(err){msg.textContent='⚠ '+err.message;}
+}
+function ixApplyPendingAdjustment(){
+  const msg=document.getElementById('ixStockResult');
+  try{
+    const {p,z,verification}=ixReadVerification();
+    const approver=document.getElementById('ixAdjustmentAuth').value.trim();
+    if(!approver)throw Error('Falta nombre del responsable que autoriza el ajuste.');
+    if(z.targetBefore<Number(p.qty))throw Error('El conteo previo a la salida es inferior a las piezas que salen. Revisa el momento del conteo o la ubicación.');
+    if(z.after<0)throw Error('El saldo global seguiría negativo. Debes conciliar otras ubicaciones antes de aplicar la salida; el conteo sigue pendiente.');
+    const overlapping=ixPendingItems().filter(x=>x.id!==p.id&&x.code===p.code&&x.location===p.location);
+    if(overlapping.length)throw Error('Hay otras salidas pendientes para el mismo UPC y ubicación. Concilia una por vez para no duplicar ajustes.');
+    const confirmation=`AUTORIZAR AJUSTE DE INVENTARIO\nUPC ${p.code} · ${p.location}\nConteo ${z.count} (${z.moment})\nAjuste: ${z.delta>0?'+':''}${z.delta}\nSalida OV ${p.reference}: ${p.qty} piezas\nAutoriza: ${approver}\n\n¿Confirmas aplicar ambos movimientos al inventario?`;
+    if(!confirm(confirmation))return;
+    const previousProd=state.inventory[p.code]?JSON.parse(JSON.stringify(state.inventory[p.code])):null;
+    const previousStatus=p.status,previousVerification=p.verification;
+    const oldKardex=state.kardex.slice();
+    try{
+      const prod=state.inventory[p.code]||{code:p.code,desc:p.desc||p.code,qty:0,locations:{}};
+      prod.locations=prod.locations||{};
+      prod.qty=z.after;
+      prod.locations[p.location]=z.targetBefore-Number(p.qty);
+      state.inventory[p.code]=prod;
+      const at=new Date().toISOString();
+      // Un ajuste con delta cero también queda registrado como conteo verificable.
+      const adjustment={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),type:'AJUSTE INVENTARIO',code:p.code,desc:prod.desc,qty:Math.abs(z.delta),delta:z.delta,location:p.location,user:verification.countedBy,authorizedBy:approver,authorizationMethod:'NOMBRE_DECLARADO',reference:p.reference,documentNo:p.documentNo||'',time:at,observation:verification.reason,physicalCount:verification.count,countMoment:verification.moment,balance:z.totalBefore,linkedPendingId:p.id};
+      const salida={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),type:'SALIDA',code:p.code,desc:prod.desc,qty:Number(p.qty),location:p.location,user:p.user,reference:p.reference,documentNo:p.documentNo||'',time:at,balance:z.after,linkedPendingId:p.id,adjustmentId:adjustment.id,stockApplied:true,observation:'Aplicada tras conteo físico y ajuste autorizado'};
+      p.status='CONCILIADA';p.verifiedAt=at;p.verifiedBy=approver;p.verification=verification;p.adjustmentId=adjustment.id;p.appliedExitId=salida.id;
+      state.kardex.unshift(salida,adjustment);
+      save();
+      ixRefreshPending();
+      document.getElementById('ixAdjustmentAuth').value='';
+      msg.textContent='✓ AJUSTE Y SALIDA APLICADOS. OV '+p.reference+' · Ajuste '+z.delta+' · salida '+p.qty+' pzas. Quedaron en Kardex.';
+    }catch(err){
+      if(previousProd)state.inventory[p.code]=previousProd;else delete state.inventory[p.code];
+      state.kardex=oldKardex;p.status=previousStatus;p.verification=previousVerification;
+      throw Error('No se pudo guardar, no sigas operando sin respaldo: '+err.message);
+    }
+  }catch(err){msg.textContent='⚠ '+err.message;}
+}
+document.getElementById('ixPendingChoose').addEventListener('change',ixLoadPendingView);
+['ixPhysCount','ixCountMoment'].forEach(id=>document.getElementById(id).addEventListener('input',ixShowAdjustmentPreview));
+document.getElementById('ixSaveCount').addEventListener('click',ixStorePendingVerification);
+document.getElementById('ixApplyCount').addEventListener('click',ixApplyPendingAdjustment);
+ixRefreshPending();
+
 let lastVerifyRead={key:'',time:0};
 function registerVerifyRead(rawCode){
   const inputCode=idText(rawCode);
@@ -1521,7 +1698,9 @@ document.getElementById('importInvFile').addEventListener('change',async e=>{
     const hash=await sha256Text(Array.from(new Uint8Array(bytes),b=>String.fromCharCode(b)).join(''));
     if(importedFileMatch(hash,'INVENTARIO'))throw Error('Archivo duplicado: ya fue importado');
     const wb=XLSX.read(bytes,{type:'array',cellText:false,cellDates:false});
-    const ws=wb.Sheets[wb.SheetNames[0]];
+    // Selecciona expresamente la hoja de inventario cuando el libro trae BASE/ARRIBOS/SALIDAS.
+    const selected=wb.SheetNames.find(n=>normHeader(n).replace(/\s+/g,'')==='TOMADEINVENTARIO')||wb.SheetNames[0];
+    const ws=wb.Sheets[selected];
     if(!ws)throw Error('El libro no tiene hojas de cálculo');
     const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
     const headers=(grid[0]||[]).map(normHeader);
@@ -1531,27 +1710,72 @@ document.getElementById('importInvFile').addEventListener('change',async e=>{
     const id=col(['DESCRIPCION','DESCRIPCIÓN','PRODUCTO']);
     const il=col(['UBICACION','UBICACIÓN','LOCATION']);
     if(ic<0||iq<0)throw Error('Encabezados requeridos: UPC (o CODIGO) y CANTIDAD (o EXISTENCIA)');
-    const inv={},errors=[];let count=0;
+    // Cantidades físicas del Sheet: "1.150" (texto) significa 1150 piezas; nunca admite fracciones.
+    // Si Excel conserva una celda numérica, prevalece su valor numérico real.
+    const parseInventoryQty=(raw,cell)=>{
+      if(cell?.t==='n'&&typeof cell.v==='number')return cell.v;
+      const x=String(raw??'').trim().replace(/\s/g,'');
+      if(/^[+-]?\d+$/.test(x))return Number(x);
+      if(/^[+-]?\d{1,3}(?:[.,]\d{3})+$/.test(x))return Number(x.replace(/[.,]/g,''));
+      return NaN;
+    };
+    const inv=Object.create(null),errors=[],seenExact=new Map(),seenLoc=new Map();
+    let count=0, exactDuplicates=0, sameLocDifferentQty=0, negatives=0, blanks=0;
+    const exceptions=[],duplicates=[];
     for(let i=1;i<grid.length;i++){
       const row=grid[i];if(!row||row.every(v=>String(v??'').trim()===''))continue;
-      const cell=ws[XLSX.utils.encode_cell({r:i,c:ic})];
-      if(cell&&cell.t==='n'&&(Math.abs(Number(cell.v))>=1e15||/e\+/i.test(String(cell.w||'')))){
-        errors.push('Fila '+(i+1)+': código numérico largo; Excel puede haber perdido dígitos. Formatea UPC como TEXTO desde el origen.');continue;
+      const code=cleanCode(row[ic]);
+      const loc=String(il>=0?row[il]??'':'').trim().toUpperCase()||'SIN UBICACIÓN';
+      const qtyCell=ws[XLSX.utils.encode_cell({r:i,c:iq})];
+      const codeCell=ws[XLSX.utils.encode_cell({r:i,c:ic})];
+      const qraw=String(row[iq]??'').trim();const q=parseInventoryQty(row[iq],qtyCell);
+      // Fórmulas que muestran 0 en renglones vacíos no generan artículos inexistentes.
+      if(!code&&!String(id>=0?row[id]??'':'').trim()&&loc==='SIN UBICACIÓN'&&(!qraw||q===0)){blanks++;continue;}
+      if(!code){exceptions.push(['SIN UPC',i+1,'',loc,qraw,'Falta UPC']);continue;}
+      if(codeCell?.t==='n'&&(Math.abs(Number(codeCell.v))>=1e15||/e\+/i.test(String(codeCell.w||'')))){
+        exceptions.push(['UPC LARGO',i+1,code,loc,qraw,'UPC numérico pudo perder precisión']);continue;
       }
-      const code=cleanCode(row[ic]);const qraw=String(row[iq]??'').trim();const q=Number(qraw);
-      if(!code){errors.push('Fila '+(i+1)+': falta UPC/código');continue;}
-      if(!qraw||!Number.isFinite(q)||q<0||!Number.isInteger(q)){errors.push('Fila '+(i+1)+': cantidad inválida');continue;}
+      if(!Number.isSafeInteger(q)){
+        exceptions.push(['CANTIDAD INVALIDA',i+1,code,loc,qraw,'Debe ser número entero; revisa el original']);continue;
+      }
       const desc=String(id>=0?row[id]??'':'').trim()||code;
-      const loc=String(il>=0?row[il]??'':'').trim()||'SIN UBICACIÓN';
+      // Duplicado SOLO cuando UPC + UBICACIÓN + CANTIDAD son idénticos.
+      const locKey=code+'\u001f'+loc;
+      const exactKey=locKey+'\u001f'+String(q);
+      if(seenExact.has(exactKey)){
+        exactDuplicates++;
+        duplicates.push(['DUPLICADO EXACTO',i+1,code,loc,q,'Coincide con fila '+seenExact.get(exactKey)]);
+        continue; // Evita inflar stock; registro visible en auditoría.
+      }
+      seenExact.set(exactKey,i+1);
+      if(seenLoc.has(locKey)){
+        sameLocDifferentQty++;
+        exceptions.push(['MISMO UPC Y UBICACION / CANTIDAD DISTINTA',i+1,code,loc,q,'Se suma para saldo operativo; revisar contra fila '+seenLoc.get(locKey)]);
+      }else seenLoc.set(locKey,i+1);
+      if(q<0){negatives++;exceptions.push(['SALDO NEGATIVO',i+1,code,loc,q,'Pendiente de conciliación; se conserva']);}
       if(!inv[code])inv[code]={code,desc,qty:0,locations:{}};
-      if(inv[code].locations[loc]!==undefined){errors.push('Fila '+(i+1)+': código y ubicación duplicados ('+code+' / '+loc+')');continue;}
-      inv[code].qty+=q;inv[code].locations[loc]=q;count++;
+      if(inv[code].desc===code&&desc!==code)inv[code].desc=desc;
+      inv[code].qty+=q;
+      inv[code].locations[loc]=(inv[code].locations[loc]||0)+q;
+      count++;
     }
-    if(errors.length)throw Error(errors.slice(0,6).join(' | ')+(errors.length>6?' (+'+(errors.length-6)+' errores)':''));
-    if(!count)throw Error('El archivo no contiene registros válidos');
-    if(!confirm('Se reemplazará la base actual por '+count+' registros del Excel. Antes exporta tu respaldo JSON. ¿Continuar?'))return;
+    if(!count)throw Error('No se encontraron registros válidos. Excepciones: '+exceptions.length);
+    const details='Hoja '+selected+'; registros: '+count+'; UPC únicos: '+Object.keys(inv).length+
+      '; duplicados exactos omitidos: '+exactDuplicates+'; registros adicionales misma ubicación con distinta cantidad (sumados): '+sameLocDifferentQty+
+      '; saldos negativos conservados: '+negatives+'; filas vacías omitidas: '+blanks+'; pendientes para revisar: '+exceptions.length+'.';
+    if(!confirm('IMPORTACIÓN CON AUDITORÍA\n'+details+'\n\nSe reemplazará SOLO la base de INVENTARIO de ESTE ambiente. Haz respaldo JSON antes. ¿Continuar?'))return;
+    // Auditoría descargable: conserva la información de las filas omitidas y las anomalías.
+    // No limpia ni modifica la copia del Sheet ni sus hojas de movimientos.
+    const auditRows=[['TIPO','FILA_EXCEL','UPC','UBICACION','CANTIDAD','DETALLE'],...duplicates,...exceptions];
     state.inventory=inv;registerImportedFile(hash,'INVENTARIO',f.name,count);
-    save();toast('Excel importado: '+Object.keys(inv).length+' códigos');
+    save();toast('Excel importado: '+Object.keys(inv).length+' códigos · '+exactDuplicates+' duplicados exactos omitidos');
+    if(auditRows.length>1){
+      try{await downloadWorkbook('INVENTIX_AUDITORIA_IMPORTACION_'+dateTag()+'.xlsx',[
+        {name:'PENDIENTES',rows:auditRows,textColumns:['UPC','UBICACION'],widths:[42,15,24,26,17,64]},
+        {name:'RESUMEN',rows:[['CONCEPTO','VALOR'],['ARCHIVO',f.name],['HOJA',selected],['REGISTROS_CARGADOS',count],['UPC_UNICOS',Object.keys(inv).length],['DUPLICADOS_EXACTOS_OMITIDOS',exactDuplicates],['MISMA_UBICACION_DISTINTA_CANTIDAD',sameLocDifferentQty],['SALDOS_NEGATIVOS',negatives],['FILAS_VACIAS_OMITIDAS',blanks],['OBSERVACION','Las sumas y negativos son provisionales; conciliar antes de ajustar.']],widths:[48,84]}
+      ]);}catch(err){console.warn('No se descargó auditoría; inventario ya guardado',err);}
+    }
+    alert('IMPORTACIÓN COMPLETADA\n'+details+'\nLas anomalías se guardaron en la auditoría.');
   }catch(err){console.error(err);alert('Importación detenida: '+err.message);toast('Excel no importado',true);}
   finally{e.target.value='';}
 });
@@ -3536,6 +3760,7 @@ document.getElementById('labelConvertBtn').addEventListener('click',async()=>{
 });
 
 load();
+ixRefreshPending(); // Recuperar salidas pendientes del almacenamiento al reabrir.
 restoreDistributionUI();
 ixRestoreOperator(); // Reabrir pantalla tras commit conserva identidad de este dispositivo.
 
