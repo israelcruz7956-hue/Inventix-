@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.10 · Secuencia oficial sin sustitución SKU</title>
+<title>INVENTIX Core v1.10.11 · Liverpool matriz HU + cámara referencia</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -151,7 +151,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.8 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
+  <div class="sub">v1.10.11 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -242,10 +242,11 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 <section id="exit" class="page">
   <div class="card">
     <h2>Registrar salida</h2>
-    <div class="grid2">
-      <div><label>Folio OV</label><input id="sOV" placeholder="OV / Pedido"></div>
-      <div><label>Documento salida</label><input id="sDoc" placeholder="Factura / remisión"></div>
-    </div>
+    <label for="sOV">Referencia de salida · OC / OV / guía / factura</label>
+    <input id="sOV" placeholder="Escanea o escribe la referencia" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" class="btn secondary ix-scan-launch" data-ix-target="sOV" data-ix-auto="false" style="margin-top:6px">📷 Cámara · referencia de salida</button>
+    <input type="hidden" id="sDoc" value="">
+    <p class="note" style="margin-top:7px">Una sola referencia para toda la salida. Escanea el código de barras de la OC, OV, etiqueta de paquetería o factura. No afecta el lector UPC ni ubicación.</p>
     <label>UPC / SKU</label><input id="sCode" placeholder="Código">
 <button type="button" class="btn secondary ix-scan-launch" data-ix-target="sCode" data-ix-auto="false" style="margin-top:6px">📷 Cámara · Salida UPC / SKU</button>
     <div class="grid2">
@@ -389,7 +390,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <button id="dExportBtn" class="btn ghost">📤 Exportar Excel por OC</button>
     </div>
     <input id="dImportFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
-    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU (secuencia) · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
+    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU (secuencia) · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
     <label>OC / destino importado</label>
     <select id="dImportedGroup"><option value="">Sin archivo cargado</option></select>
     <div id="dImportStatus" class="note" style="margin-top:6px"></div>
@@ -1016,7 +1017,7 @@ function addMovement(type, code, quantity, location, user, desc='', reference=''
   reference=String(reference||'').trim().toUpperCase();
   documentNo=String(documentNo||'').trim().toUpperCase();
 
-  if(!reference) { toast(type==='ENTRADA'?'Ingresa el folio de OC':'Ingresa el folio de OV',true); return false; }
+  if(!reference) { toast(type==='ENTRADA'?'Ingresa el folio de OC':'Ingresa la referencia de salida',true); return false; }
   if(!code || quantity<=0) { toast('Falta código o cantidad válida',true); return false; }
 
   // Prevención de doble toque: misma operación exacta en una ventana corta.
@@ -1640,6 +1641,72 @@ function parseOfficeDepotAOA(aoa,sheetName){
   }
   return rows.length?{profile:'OFFICE_DEPOT',rows,sheetName}:null;
 }
+
+// v1.10.11: Máscara Liverpool con detalle vertical y HU horizontal.
+// La fuente del HU y del peso es la matriz original, nunca una asignación inventada.
+function parseLiverpoolHorizontalWorkbook(wb){
+ const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
+ const detail=sheets.find(x=>{const h=(x.aoa[0]||[]).map(normHeader);return distributionHeaderIndex(h,['NUM TIENDA'])>=0&&distributionHeaderIndex(h,['CODIGO DE BARRAS','UPC','CODIGO BARRAS'])>=0&&distributionHeaderIndex(h,['PIEZAS'])>=0&&distributionHeaderIndex(h,['SKU'])>=0;});
+ if(!detail)return null;
+ const h=(detail.aoa[0]||[]).map(normHeader),idx=a=>distributionHeaderIndex(h,a);
+ const iOC=idx(['OC']),iStore=idx(['NUM TIENDA']),iName=idx(['NOMBRE DE TIENDA']),iSku=idx(['SKU']),iModel=idx(['DESCRIPCION']),iUpc=idx(['CODIGO DE BARRAS','UPC','CODIGO BARRAS']),iQty=idx(['PIEZAS']);
+ const iSeq=idx(['SECUENCIA','SECUENCIA SKU','SECUENCIA_SKU']),iHU=idx(['RFID / HU','RFID/HU','RFID HU','HU RFID','RFID']);
+ if(iHU>=0&&iSeq>=0)return null; // conserva parser oficial existente
+ if([iOC,iStore,iSku,iModel,iUpc,iQty].some(i=>i<0))throw Error('Liverpool: detalle sin OC, tienda, SKU, modelo, UPC y PIEZAS');
+ const matrix=sheets.find(x=>x!==detail&&x.aoa.some(row=>String(row?.[0]||'').trim().toUpperCase()==='TOTAL GENERAL')&&x.aoa.some(row=>String(row?.[0]||'').trim().toUpperCase()==='ETIQUETAS DE FILA'));
+ if(!matrix)throw Error('Liverpool: falta matriz horizontal con tiendas, piezas y HU');
+ const m=matrix.aoa;
+ const headerIdx=m.findIndex(row=>String(row?.[0]||'').trim().toUpperCase()==='ETIQUETAS DE FILA');
+ const totalIdx=m.findIndex((row,i)=>i>headerIdx&&String(row?.[0]||'').trim().toUpperCase()==='TOTAL GENERAL');
+ if(headerIdx<0||totalIdx<=headerIdx||totalIdx+2>=m.length)throw Error('Liverpool: matriz sin encabezados, totales, HU y pesos consecutivos');
+ const normalizeStore=v=>{const t=idText(v),a=t.match(/(\d{5})$/);return a?a[1]:'';};
+ const headers=m[headerIdx],huRow=m[totalIdx+1]||[],weightRow=m[totalIdx+2]||[];
+ const models=[];
+ for(let r=headerIdx+1;r<totalIdx;r++){
+   const model=String(m[r]?.[0]??'').trim().toUpperCase();
+   if(model&&model!=='(EN BLANCO)')models.push({model,row:r});
+ }
+ if(!models.length)throw Error('Liverpool: la matriz no contiene modelos');
+ const matrixStores=new Map(),ownedHU=new Set();
+ for(let c=1;c<headers.length;c++){
+  const store=normalizeStore(headers[c]);if(!store)continue;
+  const hu=idText(huRow[c]).toUpperCase();
+  if(!/^[CG]\d{8}$/.test(hu))throw Error('Liverpool: HU faltante o inválida en tienda '+store+' (columna '+(c+1)+')');
+  if(matrixStores.has(store)||ownedHU.has(hu))throw Error('Liverpool: tienda o HU duplicada '+store+' / '+hu);
+  const total=Number(m[totalIdx]?.[c]);
+  const weight=Number(weightRow[c]);
+  if(!Number.isInteger(total)||total<1)throw Error('Liverpool: cantidad total inválida para tienda '+store);
+  if(!Number.isFinite(weight)||weight<=0)throw Error('Liverpool: peso faltante o inválido para tienda '+store);
+  const modelQty=new Map();
+  for(const item of models){const raw=m[item.row]?.[c],n=(raw===null||raw===undefined||String(raw).trim()==='')?0:Number(raw);if(!Number.isInteger(n)||n<0)throw Error('Liverpool: piezas inválidas en tienda '+store+' modelo '+item.model);modelQty.set(item.model,n);}
+  if([...modelQty.values()].reduce((a,b)=>a+b,0)!==total)throw Error('Liverpool: suma de modelos distinta del total de tienda '+store);
+  matrixStores.set(store,{hu,total,weight,modelQty});ownedHU.add(hu);
+ }
+ const rows=[],totalsByStore=new Map(),detailsByModel=new Map(),ocs=new Set(),pairs=new Set();
+ for(let r=1;r<detail.aoa.length;r++){
+  const line=detail.aoa[r]||[];if(!line.some(v=>String(v??'').trim()))continue;
+  const oc=idText(line[iOC]),store=normalizeStore(line[iStore]),sku=idText(line[iSku]),model=String(line[iModel]||'').trim().toUpperCase(),upc=idText(line[iUpc]),n=Number(line[iQty]);
+  if(!oc||!store||!sku||!model||!upc||!Number.isInteger(n)||n<=0)throw Error('Liverpool: partida incompleta fila '+(r+1));
+  const pivot=matrixStores.get(store);if(!pivot)throw Error('Liverpool: tienda '+store+' no existe en matriz HU');
+  if(!pivot.modelQty.has(model))throw Error('Liverpool: modelo '+model+' no existe en matriz');
+  const key=store+'|'+sku+'|'+upc;
+  if(pairs.has(key))throw Error('Liverpool: partida duplicada en detalle '+key);pairs.add(key);
+  const seq=models.findIndex(x=>x.model===model)+1;
+  rows.push({profile:'LIVERPOOL',oc,store,storeName:String(line[iName]||'').trim(),sku,skuSeq:String(seq),upc,code:upc,qty:n,master:pivot.hu,desc:model,sourceRow:r+1,boxType:pivot.hu[0],storeWeightKg:pivot.weight,storePieces:pivot.total,weightSource:'MATRIZ_HU'});
+  totalsByStore.set(store,(totalsByStore.get(store)||0)+n);
+  const mk=store+'|'+model;detailsByModel.set(mk,(detailsByModel.get(mk)||0)+n);ocs.add(oc);
+ }
+ if(ocs.size!==1||!rows.length)throw Error('Liverpool: detalle vacío o contiene más de una OC');
+ if(totalsByStore.size!==matrixStores.size)throw Error('Liverpool: tiendas del detalle y matriz no coinciden');
+ for(const [store,info] of matrixStores){
+  if(totalsByStore.get(store)!==info.total)throw Error('Liverpool: diferencia de piezas tienda '+store+' detalle '+(totalsByStore.get(store)||0)+' vs matriz '+info.total);
+  for(const [model,n] of info.modelQty){if((detailsByModel.get(store+'|'+model)||0)!==n)throw Error('Liverpool: diferencia tienda '+store+' modelo '+model);}
+ }
+ rows.sort((a,b)=>a.store.localeCompare(b.store,undefined,{numeric:true})||Number(a.skuSeq)-Number(b.skuSeq));rows.forEach((r,i)=>r.sequence=i+1);
+ const boxCount={};for(const x of matrixStores.values())boxCount[x.hu[0]]=(boxCount[x.hu[0]]||0)+1;
+ return {profile:'LIVERPOOL',rows,sheetName:detail.name,boxCount,sourceFormat:'MATRIZ_HORIZONTAL',totalWeightKg:[...matrixStores.values()].reduce((a,x)=>a+x.weight,0)};
+}
+
 function parseLiverpoolWorkbook(wb){
   const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
   const detail=sheets.find(x=>{
@@ -1752,7 +1819,7 @@ async function readDistributionDataFile(file){
   const hash=await sha256Buffer(buffer);
   if(!window.XLSX)throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix.');
   const wb=XLSX.read(buffer,{type:'array',cellDates:false});
-  const liverpool=parseLiverpoolWorkbook(wb);
+  const liverpool=parseLiverpoolHorizontalWorkbook(wb)||parseLiverpoolWorkbook(wb);
   if(!liverpool && document.getElementById('dProfile')?.value==='LIVERPOOL')throw Error('Liverpool: no se encontró DETALLE DISTRIBUCION con encabezados OC, NUM TIENDA, SKU, UPC, PIEZAS y RFID/HU. No se usó el importador genérico.');
   if(liverpool)return {...liverpool,hash,kind:'EXCEL'};
   let bestGeneric=null;
@@ -2730,7 +2797,7 @@ function closeLiverpoolStore(){
  if(rows.some(r=>r.done!==r.expected))return toast('Tienda incompleta',true);
  const scanned=idText(document.getElementById('dLiverpoolHU').value);
  if(scanned!==hu){d.events=d.events||[];d.events.push({time:nowISO(),type:'HU_INCORRECTA',store:target,code:scanned,expected:hu,...employee});save();const f=document.getElementById('dLiverpoolFeedback');if(f){f.style.display='block';f.style.background='#7f1d1d';f.textContent='✕ HU INCORRECTA · NO SE CIERRA LA CAJA';}document.getElementById('dLiverpoolHU')?.focus();return toast('HU INCORRECTA · esperada '+hu,true);}
- d.boxClosures.push({time:nowISO(),store:target,master:hu,expectedQty:rows.reduce((n,r)=>n+r.expected,0),status:'OK',boxType:rows[0]?.boxType||'',validation:'HU + CINCO POSICIONES + UPC + CUBIX',...employee});
+ d.boxClosures.push({time:nowISO(),store:target,master:hu,expectedQty:rows.reduce((n,r)=>n+r.expected,0),status:'OK',boxType:rows[0]?.boxType||'',validation:'HU + POSICIONES + UPC + CONTROL DISTRIBUCION',...employee});
  d.events=d.events||[];d.events.push({time:nowISO(),type:'CIERRE_TIENDA',store:target,code:hu,boxType:rows[0]?.boxType||'',...employee});
  document.getElementById('dLiverpoolHU').value='';save();renderDistribution();
  const f=document.getElementById('dLiverpoolFeedback');
