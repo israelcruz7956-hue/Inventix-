@@ -307,7 +307,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <button id="templateVerifyBtn" class="btn ghost">🧾 Plantilla Cantidad</button>
       <button id="exportVerifyBtn" class="btn primary">📤 Exportar Excel por OC</button>
     </div>
-    <input id="importVerifyFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
+    <input id="importVerifyFile" type="file" accept=".xlsx,.xls" style="display:none">
     <button id="templateVerifyTechBtn" class="btn ghost">📱 Plantilla Verify Tech · Series</button>
     <div class="note" style="margin-top:8px"><b>Verify Cantidad:</b> OC/OV · UPC/SKU · CANTIDAD · DESCRIPCION. <b>Verify Tech:</b> OC/OV · UPC/SKU · SERIE/IMEI · MODELO/DESCRIPCION. En Tech, cada fila representa una serie única y la cantidad esperada por UPC se obtiene contando sus series.</div>
     <div class="verify-status">
@@ -389,7 +389,13 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <button id="dTemplateBtn" class="btn ghost">🧾 Plantilla Excel</button>
       <button id="dExportBtn" class="btn ghost">📤 Exportar Excel por OC</button>
     </div>
-    <input id="dImportFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
+    <div id="ixReleasePanel" hidden style="margin:10px 0;scroll-margin-top:245px">
+      <strong id="ixActiveLabel"></strong>
+      <button type="button" class="btn secondary" id="ixActiveBackup">Descargar respaldo JSON antes de liberar</button>
+      <button type="button" class="btn danger" id="ixRelease" style="margin-top:8px"></button>
+      <p class="note" id="ixReleaseWarning"></p>
+    </div>
+    <input id="dImportFile" type="file" accept=".xlsx,.xls" style="display:none">
     <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU (secuencia) · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
     <label>OC / destino importado</label>
     <select id="dImportedGroup"><option value="">Sin archivo cargado</option></select>
@@ -464,7 +470,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <div id="dLiverpoolHero" style="border:2px solid #38bdf8;border-radius:14px;padding:14px;margin:10px 0;background:#071a32" aria-live="polite"></div>
       <div id="dLiverpoolFeedback" role="status" aria-live="assertive" style="display:none;border-radius:10px;padding:12px;font-weight:900;margin:8px 0"></div>
       <details id="dLiverpoolPreDetails" style="margin-top:10px;border:1px solid #31557b;border-radius:10px;padding:10px"><summary style="cursor:pointer;font-weight:900">🔎 Prevalidar UPC de la OC · desplegar / ocultar</summary>
-      <label>Escanear UPC de muestra para prevalidación (5 diferentes)</label><input id="dLiverpoolPreScan" placeholder="UPC de muestra">
+      <button class="btn secondary" type="button" id="repairStart">Corregir UPC desde XLSX · sin surtido</button><input type="file" hidden id="repairFile" accept=".xlsx"><label>Escanear UPC de muestra para prevalidación (una por cada referencia)</label><input id="dLiverpoolPreScan" placeholder="UPC de muestra">
       <button type="button" class="btn secondary ix-scan-launch" data-ix-target="dLiverpoolPreScan" data-ix-auto="false">📷 Cámara · prevalidar UPC</button>
       <button type="button" id="dLiverpoolPreBtn" class="btn secondary">✔️ Validar UPC de muestra</button></details>
       <div id="dLiverpoolMazoGate" class="ix-mazo-gate" role="status" aria-live="assertive">
@@ -822,14 +828,11 @@ async function readDataFile(file){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   const buffer=await file.arrayBuffer();
   const hash=await sha256Buffer(buffer);
-  if(ext==='csv'||ext==='txt'){
-    const raw=new TextDecoder('utf-8').decode(buffer);
-    return {rows:parseCSV(raw),hash,kind:'CSV'};
-  }
+  if(!['xlsx','xls'].includes(ext))throw Error('Selecciona el Excel original (.xlsx o .xls). CSV y TXT desactivados.');
   if(!window.XLSX) throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix; en la APK quedará integrado offline.');
   const wb=XLSX.read(buffer,{type:'array',cellDates:false});
   const sheet=wb.Sheets[wb.SheetNames[0]];
-  const aoa=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+  const aoa=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
   if(!aoa.length) return {rows:[],hash,kind:'EXCEL'};
   const headers=(aoa.shift()||[]).map(normHeader);
   const rows=aoa.filter(r=>r.some(x=>String(x??'').trim()!=='')).map(r=>{
@@ -1205,12 +1208,47 @@ document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click
   document.getElementById(btn.dataset.page).classList.add('on'); btn.classList.add('on');
 }));
 
-document.getElementById('saveEntry').addEventListener('click',()=>{
-  const btn=document.getElementById('saveEntry'); btn.disabled=true;
-  const ok=addMovement('ENTRADA',eCode.value,eQty.value,eLoc.value,eUser.value,eDesc.value,eOC.value,eInvoice.value);
-  if(ok){ eQty.value=''; }
-  setTimeout(()=>btn.disabled=false,800);
-});
+// Entrada continua: la cámara también genera input y change.
+{
+  const field = id => document.getElementById(id);
+  const code = field('eCode'), description = field('eDesc');
+  const quantity = field('eQty'), location = field('eLoc'), button = field('saveEntry');
+  let lastCode = '';
+  function syncDescription(){
+    const key = cleanCode(code.value);
+    if(key === lastCode) return;
+    lastCode = key;
+    const product = key && Object.prototype.hasOwnProperty.call(state.inventory,key)
+      ? state.inventory[key] : null;
+    const name = String(product?.desc ?? '').trim();
+    description.value = name && cleanCode(name) !== key ? name : '';
+    description.placeholder = !key ? 'Producto' : product
+      ? 'Sin descripción registrada' : 'UPC nuevo · Escribe la descripción';
+  }
+  code.addEventListener('input', syncDescription);
+  code.addEventListener('change', syncDescription);
+  code.addEventListener('keydown', event => {
+    if(event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    syncDescription();
+    if(lastCode) (description.value ? quantity : description).focus();
+  });
+  button.addEventListener('click', () => {
+    if(button.disabled) return;
+    button.disabled = true;
+    try {
+      const saved = addMovement('ENTRADA',code.value,quantity.value,location.value,
+        field('eUser').value,description.value.trim(),field('eOC').value,field('eInvoice').value);
+      if(!saved) return;
+      code.value = description.value = quantity.value = location.value = '';
+      lastCode = '';
+      description.placeholder = 'Producto';
+      code.focus();
+    } finally {
+      setTimeout(() => { button.disabled = false; },800);
+    }
+  });
+}
 document.getElementById('saveExit').addEventListener('click',()=>{
   const btn=document.getElementById('saveExit'); btn.disabled=true;
   const ok=addMovement('SALIDA',sCode.value,sQty.value,sLoc.value,sUser.value,'',sOV.value,sDoc.value);
@@ -1645,7 +1683,7 @@ function parseOfficeDepotAOA(aoa,sheetName){
 // v1.10.11: Máscara Liverpool con detalle vertical y HU horizontal.
 // La fuente del HU y del peso es la matriz original, nunca una asignación inventada.
 function parseLiverpoolHorizontalWorkbook(wb){
- const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
+ const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true})}));
  const detail=sheets.find(x=>{const h=(x.aoa[0]||[]).map(normHeader);return distributionHeaderIndex(h,['NUM TIENDA'])>=0&&distributionHeaderIndex(h,['CODIGO DE BARRAS','UPC','CODIGO BARRAS'])>=0&&distributionHeaderIndex(h,['PIEZAS'])>=0&&distributionHeaderIndex(h,['SKU'])>=0;});
  if(!detail)return null;
  const h=(detail.aoa[0]||[]).map(normHeader),idx=a=>distributionHeaderIndex(h,a);
@@ -1708,7 +1746,7 @@ function parseLiverpoolHorizontalWorkbook(wb){
 }
 
 function parseLiverpoolWorkbook(wb){
-  const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
+  const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true})}));
   const detail=sheets.find(x=>{
     const h=(x.aoa[0]||[]).map(normHeader);
     return distributionHeaderIndex(h,['NUM TIENDA'])>=0 && distributionHeaderIndex(h,['CODIGO DE BARRAS','UPC','CODIGO BARRAS','UPC/SKU'])>=0 && distributionHeaderIndex(h,['PIEZAS'])>=0 && distributionHeaderIndex(h,['SKU'])>=0;
@@ -1812,9 +1850,7 @@ function genericDistributionScore(headers){
 }
 async function readDistributionDataFile(file){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
-  if(ext==='csv'||ext==='txt'){
-    const data=await readDataFile(file);return {...data,profile:'GENERIC',sheetName:'CSV'};
-  }
+  if(!['xlsx','xls'].includes(ext))throw Error('Selecciona el Excel original (.xlsx o .xls). CSV y TXT desactivados.');
   const buffer=await file.arrayBuffer();
   const hash=await sha256Buffer(buffer);
   if(!window.XLSX)throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix.');
@@ -1825,7 +1861,7 @@ async function readDistributionDataFile(file){
   let bestGeneric=null;
   for(const sheetName of wb.SheetNames){
     const ws=wb.Sheets[sheetName];
-    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
     if(!aoa.length)continue;
     const officeMax=parseOfficeMaxAOA(aoa,sheetName);
     if(officeMax)return {rows:officeMax.rows,hash,kind:'EXCEL',profile:'OFFICE_MAX',sheetName};
@@ -1948,7 +1984,7 @@ async function attachHUToActiveSession(file){
  const buffer=await file.arrayBuffer(),wb=XLSX.read(buffer,{type:'array'});
  let imported=null;
  for(const name of wb.SheetNames){
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true});
   const parsed=parseOfficeMaxAOA(rows,name);
   if(parsed&&parsed.rows.some(x=>idText(x.oc)===idText(d.oc))){imported=parsed.rows.filter(x=>idText(x.oc)===idText(d.oc));break;}
  }
@@ -2445,7 +2481,8 @@ function renderUnifiedDistributionGuide(d){
     const change=liverpoolMazoPendiente(d);
     const first=(d.rows||[]).find(r=>!(d.boxClosures||[]).some(c=>c.store===r.store));
     const completed=first&&(d.rows||[]).filter(r=>r.store===first.store).every(r=>r.done>=r.expected);
-    if(change){title.textContent='🟨 CAMBIO DE MAZO '+change.from+' → '+change.to;detail.textContent='Detén el dictado. Prepara las etiquetas '+change.to+' y confirma el cambio para liberar la siguiente tienda.';}
+    if((d.prevalidated||[]).length<liverpoolUPCCount(d)){title.textContent='1 · Validar muestras';detail.textContent='Usa Cámara · prevalidar UPC y pulsa Validar UPC de muestra por cada referencia. La HU se lee al completar la tienda.';}
+    else if(change){title.textContent='🟨 CAMBIO DE MAZO '+change.from+' → '+change.to;detail.textContent='Detén el dictado. Prepara las etiquetas '+change.to+' y confirma el cambio para liberar la siguiente tienda.';}
     else if(completed){title.textContent='🟨 CIERRE DE CAJA · '+first.boxType;detail.textContent='TIENDA '+first.store+' completa. Recontar, colocar etiqueta y escanear la HU correcta para cerrar.';}
     else{title.textContent='🟨 CIERRE DE CAJA · '+(first?.boxType||'—');detail.textContent='Mazo '+(first?.boxType||'—')+' · Dicta y valida UPC. Al completar las piezas, verifica HU y cierra la tienda.';}
   }else{title.textContent='🟨 CIERRE DE CAJA / MASTER';detail.textContent='Valida cantidades y confirma la etiqueta Master según el perfil activo.';}
@@ -2613,7 +2650,7 @@ function pauseDist(){
 }
 function startDistribution(){
   const employee=requireDistEmployee();if(!employee)return;
-  if(state.activeDistribution)return toast('Ya existe una distribución activa. Reanúdala o ciérrala; no se puede reemplazar.',true);
+  if(state.activeDistribution)return showActiveOptions();
   const profile=distributionProfile();
   if(isLiverpoolProfile(profile)){
     const selected=distGroups().find(g=>g.key===dImportedGroup.value&&isLiverpoolProfile(g.profile));
@@ -2738,6 +2775,37 @@ function confirmOfficeMaxUPC(input){
   d.scans=d.scans||[];d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_MAX',oc:d.oc,pallet:expected.pallet||'',store:expected.store,expectedStore:expected.store,skuSeq:expected.skuSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
   dScanCode.value='';save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');setTimeout(()=>{try{dScanCode.focus()}catch(e){}},70);
 }
+function repairPlan(d,data){
+ if(!d||d.profile!=='LIVERPOOL'||data.profile!=='LIVERPOOL'||d.status!=='ABIERTA'||d.scans.length||d.boxClosures.length||d.prevalidated.length||d.rows.some(r=>r.done||r.excess))throw Error('Solo Liverpool sin avances ni muestras aceptadas.');
+ const key=r=>JSON.stringify([r.oc,r.store,r.master,r.sku,r.skuSeq,r.desc,Number(r.qty),r.boxType,r.storeWeightKg]);
+ const byKey=new Map(data.rows.map(r=>[key(r),r]));
+ if(byKey.size!==data.rows.length||byKey.size!==d.rows.length)throw Error('Partidas distintas o duplicadas');
+ const changes=[];
+ const rows=d.rows.map(r=>{
+  const k=key(r),src=byKey.get(k);
+  if(!src||!/^\d{8,14}$/.test(src.upc)||r.expected!==src.qty)throw Error('Revisa OC, tienda, HU, SKU, cantidad y UPC del archivo');
+  byKey.delete(k);
+  if(r.upc!==src.upc)changes.push({store:r.store,sku:r.sku,before:r.upc,after:src.upc});
+  return {...r,code:src.upc,upc:src.upc};
+ });
+ if(!changes.length)throw Error('Los UPC ya coinciden');
+ return {rows,changes};
+}
+document.getElementById('repairStart').onclick=()=>document.getElementById('repairFile').click();
+document.getElementById('repairFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+ const d=state.activeDistribution,operator=ensureDistValidator();if(!operator)return;
+ const data=await readDistributionDataFile(file);
+ if(d!==state.activeDistribution)throw Error('Cambió la sesión');
+ const plan=repairPlan(d,data);
+ if(!confirm('OC '+d.oc+' · Actualizar UPC en '+plan.changes.length+' partidas. Referencias: '+[...new Set(plan.rows.map(r=>r.upc))].join(', ')+' ¿Continuar?'))return;
+ const updated={...state,distributionImport:{...state.distributionImport,...data,sourceName:file.name,loadedAt:nowISO()},activeDistribution:{...d,rows:plan.rows,events:[...d.events,{...operator,time:nowISO(),type:'CORRECCION_UPC_XLSX',hash:data.hash,changes:plan.changes}]}};
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(updated));Object.assign(state,updated);
+ document.getElementById('dLiverpoolPreScan').value='';document.getElementById('dScanCode').value='';
+ document.getElementById('dLiverpoolFeedback').style.display='none';renderAll();renderDistribution();toast('UPC actualizados. Prevalida las muestras.');
+ }catch(err){toast(err.message,true);}
+};
 function liverpoolUPCCount(d){return new Set((d?.rows||[]).map(r=>idText(r.upc)).filter(Boolean)).size;}
 function liverpoolStoreCount(d){return new Set((d?.rows||[]).map(r=>r.store)).size;}
 function liverpoolNext(d){return (d.rows||[]).find(r=>r.done<r.expected);}
@@ -3002,7 +3070,24 @@ function renderOfficeUnifiedScreen(d,detailsHtml){
   if(dock)dock.style.display=(gate||!ready)?'none':'block';
 }
 
+function showReleasePanel(){
+  const active=state.activeDistribution;
+  const panel=document.getElementById('ixReleasePanel');
+  panel.hidden=!active;
+  if(!active)return;
+  document.getElementById('ixActiveLabel').textContent=(TEST_MODE?'PRUEBA':'REAL')+' · OC activa '+(active.oc||'sin folio')+' · '+(active.profile||'')+' · '+(active.scans||[]).length+' lecturas';
+  document.getElementById('ixRelease').textContent=TEST_MODE?'🚨 Liberar prueba para cambiar de Excel':'🚨 Liberar OC activa · AMBIENTE REAL';
+  document.getElementById('ixReleaseWarning').textContent=TEST_MODE?'Descartar elimina los avances abiertos y el Excel de prueba. Guarda tu respaldo antes de continuar.':'La contingencia archiva la OC como ANULADA, no entregada. Úsala solo si abandonas esta OC.';
+}
+document.getElementById('ixActiveBackup').onclick=()=>document.getElementById('exportBtn').click();
+document.getElementById('ixRelease').onclick=()=>{
+  if(!state.activeDistribution)return showReleasePanel();
+  if(TEST_MODE)discardDistributionTestForReimport();
+  else releaseRealDistributionEmergency();
+  showReleasePanel();
+};
 function renderDistribution(){
+  showReleasePanel();
   const d=state.activeDistribution;
   if(d&&isOfficeMaxProfile(d.profile))officeRestoreHUFromImported(d);
   updateDistributionProfileUI();document.body.classList.toggle('ix-office-unified',!!d&&(isOfficeDepotProfile(d.profile)||isOfficeMaxProfile(d.profile)));if(!d){document.body.classList.remove('ix-liverpool-active');dWork.style.display='none';document.getElementById('dLiverpoolPanel').style.display='none';return;}
@@ -3035,7 +3120,7 @@ function renderDistribution(){
     const preDetails=document.getElementById('dLiverpoolPreDetails');
     if(preDetails && (d.prevalidated||[]).length<liverpoolUPCCount(d))preDetails.open=true;
     const dock=document.getElementById('dScanDock');
-    if(dock)dock.style.display=(closeNeeded||mazo)?'none':'block';
+    if(dock)dock.style.display=((d.prevalidated||[]).length<liverpoolUPCCount(d)||closeNeeded||mazo)?'none':'block';
         document.getElementById('dLiverpoolInfo').textContent=`Prevalidación ${(d.prevalidated||[]).length}/${liverpoolUPCCount(d)} UPC · ${d.boxClosures.length}/${liverpoolStoreCount(d)} tiendas cerradas · ${t.done}/${t.expected} piezas · CAJA ${firstUnclosed?.boxType||next?.boxType||'—'} · ${closeNeeded?'CIERRE PENDIENTE '+firstUnclosed.store:next?'SIGUIENTE '+next.store+' · POS '+next.skuSeq+' · UPC '+next.upc:'PIEZAS COMPLETAS'}`;
     dSummary.textContent=`OC ${d.oc} · LIVERPOOL · ${d.boxClosures.length}/${liverpoolStoreCount(d)} tiendas cerradas`;
     dOk.textContent=t.done;dPending.textContent=t.pending;dIncidents.textContent=t.incidents;
@@ -3263,7 +3348,13 @@ dProfile.addEventListener('change',()=>{updateDistributionProfileUI();renderDist
 if(document.getElementById('odSaveMapBtn'))document.getElementById('odSaveMapBtn').addEventListener('click',saveOfficeDepotMap);
 if(document.getElementById('dOfficeGateConfirm'))document.getElementById('dOfficeGateConfirm').addEventListener('click',confirmOfficeDepotGate);
 if(document.getElementById('dOfficeGateVariant'))document.getElementById('dOfficeGateVariant').addEventListener('click',registerOfficeDepotVariant);
-dImportBtn.addEventListener('click',()=>dImportFile.click());
+function showActiveOptions(){
+  const setup=dImportBtn.closest('details');if(setup)setup.open=true;
+  showReleasePanel();
+  document.getElementById('ixReleasePanel').scrollIntoView({block:'center'});
+  toast('OC activa. Continúa la sesión o revisa las opciones de liberación.',true);
+}
+dImportBtn.addEventListener('click',()=>state.activeDistribution?showActiveOptions():dImportFile.click());
 dImportFile.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{await importDistributionFile(f);}catch(err){console.error(err);toast(err.message||'No se pudo importar Distribution',true);}e.target.value='';});
 dImportedGroup.addEventListener('change',()=>{document.getElementById('dLiverpoolStartType').value='';fillDistributionGroup(dImportedGroup.value);});
 dStartBtn.addEventListener('click',startDistribution);
@@ -3372,19 +3463,22 @@ function discardDistributionTestForReimport(){
   if(!confirm('DESCARTAR SOLO PRUEBA\n\nOC: '+(oc||'SIN OC')+'\nArchivo cargado: '+source+'\nEscaneos correctos en la sesión: '+pieces+'\n\nSe perderán los avances de la SESIÓN ACTIVA de PRUEBA y el archivo de Distribution importado.\nSe CONSERVAN empleados, inventario, Kardex e historial cerrado.\n\n¿Continuar?'))return;
   const check=prompt('Escribe NUEVA PRUEBA para confirmar:');
   if(check!=='NUEVA PRUEBA')return toast('Descarte cancelado; los datos siguen intactos');
-  state.activeDistribution=null;
-  state.distributionImport={rows:[],sourceName:'',loadedAt:null,profile:'GENERIC',sheetName:''};
-  // El hash antiguo ya no puede bloquear la reimportación del mismo archivo.
-  state.importedFiles=(state.importedFiles||[]).filter(x=>x.kind!=='DISTRIBUTION');
+  const cleared={...state,activeDistribution:null,
+    distributionImport:{rows:[],sourceName:'',loadedAt:null,profile:'GENERIC',sheetName:''},
+    importedFiles:(state.importedFiles||[]).filter(x=>x.kind!=='DISTRIBUTION')};
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cleared));}
+  catch(err){return toast('No se pudo guardar. La prueba sigue activa.',true);}
+  Object.assign(state,cleared);
+
   if(typeof dScanCode!=='undefined')dScanCode.value='';
   if(typeof dOC!=='undefined')dOC.value='';
   if(typeof dStore!=='undefined')dStore.value='';
   if(typeof dExpected!=='undefined')dExpected.value='';
   if(typeof dMasterExpected!=='undefined')dMasterExpected.value='';
-  save();restoreDistributionUI();
+  renderAll();restoreDistributionUI();renderDistribution();
   const info=document.getElementById('dImportStatus');
-  if(info)info.textContent='✅ Prueba anterior descartada. Carga el Excel original que contenga columnas SKU, SECUENCIA y HU.';
-  toast('Prueba descartada. Importa el Excel original con SECUENCIA y HU');
+  if(info)info.textContent='Prueba descartada. Selecciona el perfil e importa el nuevo Excel.';
+  toast('Prueba liberada. Selecciona el perfil e importa el Excel');
   document.getElementById('dImportBtn')?.focus();
 }
 document.getElementById('dDiscardTestBtn')?.addEventListener('click',discardDistributionTestForReimport);
