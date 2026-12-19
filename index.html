@@ -221,7 +221,28 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 
 <section id="entry" class="page">
   <div class="card">
-    <h2>Registrar entrada</h2>
+    <h2>Registrar entrada</h2><button type="button" class="btn secondary" id="fixOpen" style="margin:0 0 12px">✎ Corregir entrada guardada</button>
+<dialog id="fixDialog" class="card" style="color:white;width:min(94vw,550px);margin:auto;max-height:90dvh;overflow:auto;overflow-wrap:anywhere">
+<div style="display:flex;align-items:center;justify-content:space-between"><strong>Corregir entrada</strong><button type="button" class="btn ghost" style="width:auto;margin:0" id="fixClose">Cerrar</button></div>
+<div id="fixSearch">
+<label for="fixQuery">OC, factura, UPC / SKU, descripción o ubicación</label>
+<input id="fixQuery" type="search" placeholder="Buscar en entradas guardadas" autofocus>
+<div id="fixResults"></div>
+</div>
+<div id="fixEdit" hidden>
+<p id="fixInfo" style="white-space:pre-line"></p>
+<label for="fixDesc">Descripción de la entrada</label><input id="fixDesc">
+<p class="note" id="fixScope"></p>
+<label for="fixLoc">Ubicación física correcta</label><input id="fixLoc">
+<p class="note" id="fixStock"></p>
+<label for="fixUser">Quién corrige</label><input id="fixUser" placeholder="Nombre o clave">
+<label for="fixReason">Motivo</label><input id="fixReason" placeholder="Ej. Error de captura al recibir">
+<p id="fixError" role="alert" style="color:#ffbd94"></p>
+<button type="button" class="btn primary" id="fixSave">Guardar corrección</button>
+<button type="button" class="btn secondary" id="fixBack">Volver a la búsqueda</button>
+</div>
+</dialog>
+
     <div class="grid2">
       <div><label>Folio OC</label><input id="eOC" placeholder="OC / Orden de compra"></div>
       <div><label>Factura proveedor</label><input id="eInvoice" placeholder="Factura / remisión"></div>
@@ -307,7 +328,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <button id="templateVerifyBtn" class="btn ghost">🧾 Plantilla Cantidad</button>
       <button id="exportVerifyBtn" class="btn primary">📤 Exportar Excel por OC</button>
     </div>
-    <input id="importVerifyFile" type="file" accept=".xlsx,.xls" style="display:none">
+    <input id="importVerifyFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
     <button id="templateVerifyTechBtn" class="btn ghost">📱 Plantilla Verify Tech · Series</button>
     <div class="note" style="margin-top:8px"><b>Verify Cantidad:</b> OC/OV · UPC/SKU · CANTIDAD · DESCRIPCION. <b>Verify Tech:</b> OC/OV · UPC/SKU · SERIE/IMEI · MODELO/DESCRIPCION. En Tech, cada fila representa una serie única y la cantidad esperada por UPC se obtiene contando sus series.</div>
     <div class="verify-status">
@@ -395,7 +416,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <button type="button" class="btn danger" id="ixRelease" style="margin-top:8px"></button>
       <p class="note" id="ixReleaseWarning"></p>
     </div>
-    <input id="dImportFile" type="file" accept=".xlsx,.xls" style="display:none">
+    <input id="dImportFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
     <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU (secuencia) · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
     <label>OC / destino importado</label>
     <select id="dImportedGroup"><option value="">Sin archivo cargado</option></select>
@@ -470,7 +491,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
       <div id="dLiverpoolHero" style="border:2px solid #38bdf8;border-radius:14px;padding:14px;margin:10px 0;background:#071a32" aria-live="polite"></div>
       <div id="dLiverpoolFeedback" role="status" aria-live="assertive" style="display:none;border-radius:10px;padding:12px;font-weight:900;margin:8px 0"></div>
       <details id="dLiverpoolPreDetails" style="margin-top:10px;border:1px solid #31557b;border-radius:10px;padding:10px"><summary style="cursor:pointer;font-weight:900">🔎 Prevalidar UPC de la OC · desplegar / ocultar</summary>
-      <button class="btn secondary" type="button" id="repairStart">Corregir UPC desde XLSX · sin surtido</button><input type="file" hidden id="repairFile" accept=".xlsx"><label>Escanear UPC de muestra para prevalidación (una por cada referencia)</label><input id="dLiverpoolPreScan" placeholder="UPC de muestra">
+      <label>Escanear UPC de muestra para prevalidación (5 diferentes)</label><input id="dLiverpoolPreScan" placeholder="UPC de muestra">
       <button type="button" class="btn secondary ix-scan-launch" data-ix-target="dLiverpoolPreScan" data-ix-auto="false">📷 Cámara · prevalidar UPC</button>
       <button type="button" id="dLiverpoolPreBtn" class="btn secondary">✔️ Validar UPC de muestra</button></details>
       <div id="dLiverpoolMazoGate" class="ix-mazo-gate" role="status" aria-live="assertive">
@@ -828,11 +849,14 @@ async function readDataFile(file){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   const buffer=await file.arrayBuffer();
   const hash=await sha256Buffer(buffer);
-  if(!['xlsx','xls'].includes(ext))throw Error('Selecciona el Excel original (.xlsx o .xls). CSV y TXT desactivados.');
+  if(ext==='csv'||ext==='txt'){
+    const raw=new TextDecoder('utf-8').decode(buffer);
+    return {rows:parseCSV(raw),hash,kind:'CSV'};
+  }
   if(!window.XLSX) throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix; en la APK quedará integrado offline.');
   const wb=XLSX.read(buffer,{type:'array',cellDates:false});
   const sheet=wb.Sheets[wb.SheetNames[0]];
-  const aoa=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
+  const aoa=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
   if(!aoa.length) return {rows:[],hash,kind:'EXCEL'};
   const headers=(aoa.shift()||[]).map(normHeader);
   const rows=aoa.filter(r=>r.some(x=>String(x??'').trim()!=='')).map(r=>{
@@ -1076,6 +1100,7 @@ function renderAll(){
     <div class="row ${m.type==='ENTRADA'?'ok':'out'}">
       <b>${m.type}</b> · ${escapeHtml(m.reference||(m.type==='ENTRADA'?'SIN OC':'SIN OV'))} · ${m.code} · ${m.qty} pzas
       <div class="meta">${escapeHtml(m.desc)}<br>${m.documentNo?'Documento: '+escapeHtml(m.documentNo)+'<br>':''}${m.originalCode?'UPC origen: '+escapeHtml(m.originalCode)+'<br>':''}${m.observation?'Obs: '+escapeHtml(m.observation)+'<br>':''}${escapeHtml(m.location||'Sin ubicación')} · ${escapeHtml(m.user)}<br>${fmtDate(m.time)} · Saldo ${m.balance===null||m.balance===undefined?'N/D':m.balance}</div>
+      ${entryAudit(m)}
     </div>`).join(''):'<div class="note">Sin movimientos.</div>';
 
 
@@ -1208,6 +1233,117 @@ document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click
   document.getElementById(btn.dataset.page).classList.add('on'); btn.classList.add('on');
 }));
 
+// Las correcciones viajan con el movimiento en el respaldo JSON.
+function entryAudit(m){
+  return (m.entryChanges||[]).map(c=>'<div class="meta" style="border-left:2px solid var(--orange);padding-left:8px;margin-top:6px">Corregido · '+escapeHtml(fmtDate(c.time)+' · '+c.user+' · '+c.reason)+'<br>'+escapeHtml(c.summary)+'</div>').join('');
+}
+{
+  const el = name=>document.getElementById('fix'+name);
+  const origin = m=>m.location||'SIN UBICACIÓN';
+  const info = m=>[fmtDate(m.time)+' · OC '+(m.reference||'—')+' · Factura '+(m.documentNo||'—'),
+    m.code+' · '+m.desc, m.qty+' pzas · '+origin(m)+' · '+m.user].join('\n');
+  let selected, snapshot;
+  function search(limit=30){
+    el('Search').hidden=false;
+    el('Edit').hidden=true;
+    const terms=cleanCode(el('Query').value).split(/\s+/);
+    const results=el('Results');
+    results.replaceChildren();
+    let count=0;
+    for(const m of state.kardex){
+      if(m.type!=='ENTRADA') continue;
+      const label=info(m);
+      if(!terms.every(t=>cleanCode(label).includes(t)))continue;
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='btn secondary';
+      if(++count>limit){
+        b.textContent='Mostrar más entradas';
+        b.onclick=()=>search(limit+30);
+        results.append(b);
+        break;
+      }
+      b.style.cssText='text-align:left;white-space:pre-line;line-height:1.5;overflow-wrap:anywhere';
+      b.textContent=label;
+      b.onclick=()=>edit(m);
+      results.append(b);
+    }
+    if(!count)results.textContent='Sin entradas coincidentes en el Kardex.';
+  }
+  function edit(m){
+    selected=m;
+    snapshot=localStorage.getItem(STORAGE_KEY);
+    const p=state.inventory[m.code];
+    el('Info').textContent=info(m);
+    el('Desc').value=m.desc||'';
+    el('Scope').textContent='Descripción actual del UPC: '+(p?.desc||'—')+'. Si editas la descripción, se actualizará también en todo el inventario de este UPC.';
+    el('Loc').value=origin(m);
+    el('Stock').textContent='Saldo en origen: '+(p?.locations?.[origin(m)]||0)+' pzas. Al cambiar ubicación se trasladan las '+m.qty+' piezas de esta entrada.';
+    el('User').value=document.getElementById('eUser').value;
+    el('Reason').value=el('Error').textContent='';
+    el('Search').hidden=true;
+    el('Edit').hidden=false;
+    el('Dialog').scrollTop=0;
+  }
+  el('Open').onclick=()=>{
+    el('Query').value=document.getElementById('eCode').value;
+    search();
+    el('Dialog').showModal();
+    el('Query').focus();
+  };
+  el('Close').onclick=()=>el('Dialog').close();
+  el('Back').onclick=()=>search();
+  el('Query').oninput=()=>search();
+  el('Query').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+  el('Save').onclick=()=>{
+    const fail=msg=>{el('Error').textContent=msg};
+    const m=selected, p=state.inventory[m.code], idx=state.kardex.indexOf(m);
+    const desc=el('Desc').value.trim(), loc=el('Loc').value.trim();
+    const user=el('User').value.trim(), reason=el('Reason').value.trim();
+    const from=origin(m), n=Number(m.qty);
+    const rename=desc!==String(m.desc||'').trim(), move=loc!==String(from).trim();
+    if(!rename&&!move)return fail('Modifica la descripción o la ubicación.');
+    if(!loc||!desc||!user||!reason)return fail('Completa descripción, ubicación, responsable y motivo.');
+    if(!p||idx<0||!Object.hasOwn(state.inventory,m.code))return fail('Revisa el UPC y su existencia en Inventario.');
+    const locations={...p.locations}, changes=[];
+    if(rename){
+      changes.push('Descripción: '+m.desc+' → '+desc);
+      if(p.desc!==m.desc)changes.push('Inventario: '+p.desc+' → '+desc);
+    }
+    if(move){
+      if(loc in Object.prototype)return fail('Ubicación inválida.');
+      const available=Number(locations[from]), dest=Number(locations[loc]??0);
+      if(!Number.isSafeInteger(n)||n<=0||!Number.isSafeInteger(available)||available<n||Number(p.qty)<n)
+        return fail('Saldo insuficiente para mover la entrada completa. Revisa las salidas y el conteo físico.');
+      if(!Number.isSafeInteger(dest+n)||dest<0)return fail('Revisa el saldo del destino.');
+      locations[from]=available-n;
+      if(!locations[from])delete locations[from];
+      locations[loc]=dest+n;
+      changes.push('Ubicación: '+from+' → '+loc+' ('+n+' pzas)');
+    }
+    const summary=changes.join(' · ');
+    if(!confirm('OC '+m.reference+' · '+m.code+'\n'+summary+'\n¿Aplicar sin cambiar la existencia total?'))return;
+    try{
+      if(!snapshot||localStorage.getItem(STORAGE_KEY)!==snapshot)return fail('Los datos cambiaron. Recarga y revisa la entrada.');
+      const saved=JSON.parse(snapshot);
+      if(JSON.stringify(saved.inventory)!==JSON.stringify(state.inventory)||JSON.stringify(saved.kardex)!==JSON.stringify(state.kardex))
+        return fail('Inventario o Kardex desactualizado. Recarga antes de corregir.');
+      const audit={time:nowISO(),user,reason,summary,previousDesc:m.desc,previousLocation:m.location,previousInventoryDesc:p.desc,desc,location:loc};
+      const updated={...m,desc:rename?desc:m.desc,location:move?loc:m.location,entryChanges:[...(m.entryChanges||[]),audit]};
+      const product={...p,locations,desc:rename?desc:p.desc};
+      saved.inventory[m.code]=product;
+      saved.kardex[idx]=updated;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+      state.inventory[m.code]=product;
+      state.kardex[idx]=updated;
+    }catch(err){console.error(err);return fail('No se guardó la corrección. Revisa el almacenamiento disponible.')}
+    if(rename&&cleanCode(document.getElementById('eCode').value)===m.code)
+      document.getElementById('eDesc').value=desc;
+    el('Dialog').close();
+    renderAll();
+    toast('Entrada corregida · Existencia total sin cambios');
+  };
+}
 // Entrada continua: la cámara también genera input y change.
 {
   const field = id => document.getElementById(id);
@@ -1683,7 +1819,7 @@ function parseOfficeDepotAOA(aoa,sheetName){
 // v1.10.11: Máscara Liverpool con detalle vertical y HU horizontal.
 // La fuente del HU y del peso es la matriz original, nunca una asignación inventada.
 function parseLiverpoolHorizontalWorkbook(wb){
- const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true})}));
+ const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
  const detail=sheets.find(x=>{const h=(x.aoa[0]||[]).map(normHeader);return distributionHeaderIndex(h,['NUM TIENDA'])>=0&&distributionHeaderIndex(h,['CODIGO DE BARRAS','UPC','CODIGO BARRAS'])>=0&&distributionHeaderIndex(h,['PIEZAS'])>=0&&distributionHeaderIndex(h,['SKU'])>=0;});
  if(!detail)return null;
  const h=(detail.aoa[0]||[]).map(normHeader),idx=a=>distributionHeaderIndex(h,a);
@@ -1746,7 +1882,7 @@ function parseLiverpoolHorizontalWorkbook(wb){
 }
 
 function parseLiverpoolWorkbook(wb){
-  const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true})}));
+  const sheets=wb.SheetNames.map(name=>({name,aoa:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})}));
   const detail=sheets.find(x=>{
     const h=(x.aoa[0]||[]).map(normHeader);
     return distributionHeaderIndex(h,['NUM TIENDA'])>=0 && distributionHeaderIndex(h,['CODIGO DE BARRAS','UPC','CODIGO BARRAS','UPC/SKU'])>=0 && distributionHeaderIndex(h,['PIEZAS'])>=0 && distributionHeaderIndex(h,['SKU'])>=0;
@@ -1850,7 +1986,9 @@ function genericDistributionScore(headers){
 }
 async function readDistributionDataFile(file){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
-  if(!['xlsx','xls'].includes(ext))throw Error('Selecciona el Excel original (.xlsx o .xls). CSV y TXT desactivados.');
+  if(ext==='csv'||ext==='txt'){
+    const data=await readDataFile(file);return {...data,profile:'GENERIC',sheetName:'CSV'};
+  }
   const buffer=await file.arrayBuffer();
   const hash=await sha256Buffer(buffer);
   if(!window.XLSX)throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix.');
@@ -1861,7 +1999,7 @@ async function readDistributionDataFile(file){
   let bestGeneric=null;
   for(const sheetName of wb.SheetNames){
     const ws=wb.Sheets[sheetName];
-    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
     if(!aoa.length)continue;
     const officeMax=parseOfficeMaxAOA(aoa,sheetName);
     if(officeMax)return {rows:officeMax.rows,hash,kind:'EXCEL',profile:'OFFICE_MAX',sheetName};
@@ -1984,7 +2122,7 @@ async function attachHUToActiveSession(file){
  const buffer=await file.arrayBuffer(),wb=XLSX.read(buffer,{type:'array'});
  let imported=null;
  for(const name of wb.SheetNames){
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:true});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false});
   const parsed=parseOfficeMaxAOA(rows,name);
   if(parsed&&parsed.rows.some(x=>idText(x.oc)===idText(d.oc))){imported=parsed.rows.filter(x=>idText(x.oc)===idText(d.oc));break;}
  }
@@ -2481,8 +2619,7 @@ function renderUnifiedDistributionGuide(d){
     const change=liverpoolMazoPendiente(d);
     const first=(d.rows||[]).find(r=>!(d.boxClosures||[]).some(c=>c.store===r.store));
     const completed=first&&(d.rows||[]).filter(r=>r.store===first.store).every(r=>r.done>=r.expected);
-    if((d.prevalidated||[]).length<liverpoolUPCCount(d)){title.textContent='1 · Validar muestras';detail.textContent='Usa Cámara · prevalidar UPC y pulsa Validar UPC de muestra por cada referencia. La HU se lee al completar la tienda.';}
-    else if(change){title.textContent='🟨 CAMBIO DE MAZO '+change.from+' → '+change.to;detail.textContent='Detén el dictado. Prepara las etiquetas '+change.to+' y confirma el cambio para liberar la siguiente tienda.';}
+    if(change){title.textContent='🟨 CAMBIO DE MAZO '+change.from+' → '+change.to;detail.textContent='Detén el dictado. Prepara las etiquetas '+change.to+' y confirma el cambio para liberar la siguiente tienda.';}
     else if(completed){title.textContent='🟨 CIERRE DE CAJA · '+first.boxType;detail.textContent='TIENDA '+first.store+' completa. Recontar, colocar etiqueta y escanear la HU correcta para cerrar.';}
     else{title.textContent='🟨 CIERRE DE CAJA · '+(first?.boxType||'—');detail.textContent='Mazo '+(first?.boxType||'—')+' · Dicta y valida UPC. Al completar las piezas, verifica HU y cierra la tienda.';}
   }else{title.textContent='🟨 CIERRE DE CAJA / MASTER';detail.textContent='Valida cantidades y confirma la etiqueta Master según el perfil activo.';}
@@ -2775,37 +2912,6 @@ function confirmOfficeMaxUPC(input){
   d.scans=d.scans||[];d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_MAX',oc:d.oc,pallet:expected.pallet||'',store:expected.store,expectedStore:expected.store,skuSeq:expected.skuSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
   dScanCode.value='';save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');setTimeout(()=>{try{dScanCode.focus()}catch(e){}},70);
 }
-function repairPlan(d,data){
- if(!d||d.profile!=='LIVERPOOL'||data.profile!=='LIVERPOOL'||d.status!=='ABIERTA'||d.scans.length||d.boxClosures.length||d.prevalidated.length||d.rows.some(r=>r.done||r.excess))throw Error('Solo Liverpool sin avances ni muestras aceptadas.');
- const key=r=>JSON.stringify([r.oc,r.store,r.master,r.sku,r.skuSeq,r.desc,Number(r.qty),r.boxType,r.storeWeightKg]);
- const byKey=new Map(data.rows.map(r=>[key(r),r]));
- if(byKey.size!==data.rows.length||byKey.size!==d.rows.length)throw Error('Partidas distintas o duplicadas');
- const changes=[];
- const rows=d.rows.map(r=>{
-  const k=key(r),src=byKey.get(k);
-  if(!src||!/^\d{8,14}$/.test(src.upc)||r.expected!==src.qty)throw Error('Revisa OC, tienda, HU, SKU, cantidad y UPC del archivo');
-  byKey.delete(k);
-  if(r.upc!==src.upc)changes.push({store:r.store,sku:r.sku,before:r.upc,after:src.upc});
-  return {...r,code:src.upc,upc:src.upc};
- });
- if(!changes.length)throw Error('Los UPC ya coinciden');
- return {rows,changes};
-}
-document.getElementById('repairStart').onclick=()=>document.getElementById('repairFile').click();
-document.getElementById('repairFile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;e.target.value='';
- try{
- const d=state.activeDistribution,operator=ensureDistValidator();if(!operator)return;
- const data=await readDistributionDataFile(file);
- if(d!==state.activeDistribution)throw Error('Cambió la sesión');
- const plan=repairPlan(d,data);
- if(!confirm('OC '+d.oc+' · Actualizar UPC en '+plan.changes.length+' partidas. Referencias: '+[...new Set(plan.rows.map(r=>r.upc))].join(', ')+' ¿Continuar?'))return;
- const updated={...state,distributionImport:{...state.distributionImport,...data,sourceName:file.name,loadedAt:nowISO()},activeDistribution:{...d,rows:plan.rows,events:[...d.events,{...operator,time:nowISO(),type:'CORRECCION_UPC_XLSX',hash:data.hash,changes:plan.changes}]}};
- localStorage.setItem(STORAGE_KEY,JSON.stringify(updated));Object.assign(state,updated);
- document.getElementById('dLiverpoolPreScan').value='';document.getElementById('dScanCode').value='';
- document.getElementById('dLiverpoolFeedback').style.display='none';renderAll();renderDistribution();toast('UPC actualizados. Prevalida las muestras.');
- }catch(err){toast(err.message,true);}
-};
 function liverpoolUPCCount(d){return new Set((d?.rows||[]).map(r=>idText(r.upc)).filter(Boolean)).size;}
 function liverpoolStoreCount(d){return new Set((d?.rows||[]).map(r=>r.store)).size;}
 function liverpoolNext(d){return (d.rows||[]).find(r=>r.done<r.expected);}
@@ -3120,7 +3226,7 @@ function renderDistribution(){
     const preDetails=document.getElementById('dLiverpoolPreDetails');
     if(preDetails && (d.prevalidated||[]).length<liverpoolUPCCount(d))preDetails.open=true;
     const dock=document.getElementById('dScanDock');
-    if(dock)dock.style.display=((d.prevalidated||[]).length<liverpoolUPCCount(d)||closeNeeded||mazo)?'none':'block';
+    if(dock)dock.style.display=(closeNeeded||mazo)?'none':'block';
         document.getElementById('dLiverpoolInfo').textContent=`Prevalidación ${(d.prevalidated||[]).length}/${liverpoolUPCCount(d)} UPC · ${d.boxClosures.length}/${liverpoolStoreCount(d)} tiendas cerradas · ${t.done}/${t.expected} piezas · CAJA ${firstUnclosed?.boxType||next?.boxType||'—'} · ${closeNeeded?'CIERRE PENDIENTE '+firstUnclosed.store:next?'SIGUIENTE '+next.store+' · POS '+next.skuSeq+' · UPC '+next.upc:'PIEZAS COMPLETAS'}`;
     dSummary.textContent=`OC ${d.oc} · LIVERPOOL · ${d.boxClosures.length}/${liverpoolStoreCount(d)} tiendas cerradas`;
     dOk.textContent=t.done;dPending.textContent=t.pending;dIncidents.textContent=t.incidents;
