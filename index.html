@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.11 · Liverpool matriz HU + cámara referencia</title>
+<title>INVENTIX Core v1.10.11 · Cámara continua · 22 dic 2026</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -143,15 +143,82 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 .ix-hu-feedback{position:sticky;top:4px;z-index:60;padding:14px;border-radius:12px;font-size:16px;font-weight:900;margin:8px 0;line-height:1.5}
 .ix-hu-feedback.ok{background:#075d35;color:#bbf7d0;border:2px solid #22c55e}
 .ix-hu-feedback.bad{background:#801b25;color:#ffe0e0;border:2px solid #ff4141}
+/* Cámara continua. La vista se mantiene arriba y los controles de la operación quedan disponibles. */
+#ixScanOverlay{position:sticky;top:0;z-index:105;background:#07192d;color:#f3f8ff;padding:8px 12px 10px;border-bottom:1px solid #356084;box-shadow:0 6px 20px #020d1e80;overflow-wrap:anywhere}
+#ixScanOverlay[hidden],#ixScanOverlay [hidden],body.ix-reading>header{display:none!important}
+#ixScanOverlay .ix-camera-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+#ixScanEnv{flex:1;min-width:0;font-size:11px;line-height:1.4;color:#a6d5ff;font-weight:800;letter-spacing:.7px}
+#ixScanEnv b{display:block;color:#a0edc8;font-size:13px;letter-spacing:.4px}
+#ixScanEnv b.test{color:#ffcf74}
+#ixScanOverlay button{border:1px solid #456788;color:#eef7ff;background:#102e50;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;min-height:42px;cursor:pointer;touch-action:manipulation}
+#ixScanOverlay button:focus-visible{outline:2px solid #ffbc47}
+#ixScanOverlay #ixScanPause{background:#f8b741;color:#08192f;border-color:transparent}
+#ixScanLive{background:#000b17;border-radius:12px;overflow:hidden;position:relative;height:clamp(120px,24vh,225px);display:grid;place-items:center;border:1px solid #3b6a96}
+#ixScanVideo,#ixScanFallback{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#ixScanFallback>div{width:100%;height:100%;overflow:hidden}
+#ixScanFallback video{height:100%!important;width:100%!important;object-fit:contain!important;display:block}
+#ixScanLive:after{content:"";position:absolute;inset:20% 10%;border:2px solid #77dbffb5;border-radius:10px;pointer-events:none}
+#ixScanMode{position:absolute;top:7px;left:8px;background:#063b30ed;color:#b4f6ce;padding:5px 8px;border-radius:6px;font-weight:bold;font-size:11px;letter-spacing:.5px;z-index:2}
+#ixScanOverlay[data-wait] #ixScanMode{background:#503710f0;color:#ffda91}
+#ixScanOverlay[data-wait] #ixScanLive:after{border-color:#f5b84c88}
+#ixScanTarget{font-weight:800;font-size:17px;line-height:1.22;margin:8px 0 3px;color:white}
+#ixScanStatus{font-size:13px;line-height:1.35;color:#bcd3ec}
+#ixScanResult{margin-top:7px;border-radius:8px;background:#0b4537;color:#b9f8d4;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.34;max-height:12vh;overflow-y:auto;font-variant-numeric:tabular-nums}
+#ixScanResult:empty{display:none}
+#ixScanResult.bad{background:#782437;color:#ffe4e4}
+body.ix-reading #dScanDock{position:static!important;transform:none!important;width:100%!important;border:0!important;box-shadow:none!important}
+body.ix-reading .ix-hu-feedback{position:static}
+body.ix-reading main{padding-bottom:95px}
+body.ix-reading input[data-ix-lock]{border-color:#37729b;background:#102c45}
+body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1px solid #6ae0d3}
+@media(max-height:590px){
+ #ixScanOverlay{padding:5px 9px}
+ #ixScanOverlay .ix-camera-top{margin-bottom:4px}
+ #ixScanTarget{font-size:14px;margin-top:5px}
+ #ixScanLive{height:21vh}
+ #ixScanOverlay button{padding:6px 10px;min-height:36px}
+ #ixScanStatus,#ixScanResult{font-size:12px}
+ #ixScanResult{padding:5px 7px;margin-top:4px}
+}
+@media(max-width:355px){
+ #ixScanOverlay{padding-inline:8px}
+ #ixScanEnv{font-size:10px;letter-spacing:.2px}
+ #ixScanOverlay button{font-size:13px;padding-inline:9px}
+ #ixScanTarget{font-size:15px}
+}
+#ixScanOverlay #ixScanNext{float:right;font-size:13px;margin:6px 0 6px 8px;padding:7px 9px;background:#1e4dbc;border-color:#649aff}
+#ixScanResult{clear:both}
+#ixScanOverlay:after{content:"";display:block;clear:both}
+.ix-camera-next{outline:2px solid #ffc35b!important;outline-offset:2px}
+#ixScanOverlay[data-editing] #ixScanLive{height:52px}
+#ixScanOverlay[data-editing] #ixScanLive:after{border:0}
+#ixScanOverlay[data-editing] #ixScanResult{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div id="toast" class="toast"></div>
 
+<section id="ixScanOverlay" hidden role="region" aria-label="Cámara continua de Inventix">
+  <div class="ix-camera-top">
+    <div id="ixScanEnv">INVENTIX · CORE<b id="ixScanBadge"></b></div>
+    <button id="ixScanPause" type="button">Pausar</button>
+    <button id="ixScanCancel" type="button" aria-label="Cerrar cámara">Cerrar ✕</button>
+  </div>
+  <div id="ixScanLive">
+    <video id="ixScanVideo" autoplay muted playsinline hidden></video>
+    <div id="ixScanFallback" hidden></div>
+    <span id="ixScanMode"></span>
+  </div>
+  <button id="ixScanNext" type="button" hidden>Siguiente</button>
+  <div id="ixScanTarget"></div>
+  <div id="ixScanStatus" aria-live="polite"></div>
+  <div id="ixScanResult" role="status" aria-atomic="true"></div>
+</section>
+
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.11 · OPERADOR PERSISTENTE · INTERFAZ GUIADA · CÁMARA UNIFICADA · LIVERPOOL + CAMBIO DE VALIDADOR + TRAZABILIDAD · secuencia visible + salto automático de tienda</div>
+  <div class="sub">v1.10.11 · CÁMARA CONTINUA · 22 DIC 2026 · Operador y trazabilidad</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -237,8 +304,16 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
 <p class="note" id="fixStock"></p>
 <label for="fixUser">Quién corrige</label><input id="fixUser" placeholder="Nombre o clave">
 <label for="fixReason">Motivo</label><input id="fixReason" placeholder="Ej. Error de captura al recibir">
+<fieldset style="margin:14px 0 0;border:1px solid #547299;border-radius:12px;min-width:0">
+<legend>Autorización obligatoria</legend>
+<label for="fixApprover">Autoriza</label>
+<select id="fixApprover"><option value="">Selecciona responsable</option><option>EHILARIO</option><option>ICRUZ</option></select>
+<label for="fixKey">Clave personal del autorizador</label>
+<input type="password" id="fixKey" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64">
+<p class="note">El autorizador debe revisar y confirmar cada cambio. Evita guardar la clave en este equipo.</p>
+</fieldset>
 <p id="fixError" role="alert" style="color:#ffbd94"></p>
-<button type="button" class="btn primary" id="fixSave">Guardar corrección</button>
+<button type="button" class="btn primary" id="fixSave">Autorizar y guardar corrección</button>
 <button type="button" class="btn secondary" id="fixBack">Volver a la búsqueda</button>
 </div>
 </dialog>
@@ -355,7 +430,7 @@ body.ix-office-unified #dOfficeNext{padding:0!important;background:transparent!i
     </div>
     <label id="vCodeLabel">UPC / Serie / IMEI</label><input id="vCode" placeholder="Código a validar" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="button" class="btn secondary ix-scan-launch" data-ix-target="vCode" data-ix-auto="true" style="margin-top:6px">📷 Cámara · Verify UPC / serie / IMEI</button>
-    <div id="vFastNote" class="note" style="margin-top:6px">Modo ágil: lector físico o captura manual. El lector envía Enter y Verify valida en un solo evento; Inventix no solicita permiso de cámara.</div>
+    <div id="vFastNote" class="note" style="margin-top:6px">Cámara continua · Retira el código antes de presentar otra pieza igual. Para usar el teclado o el lector físico, cierra la cámara y valida con Enter.</div>
     <button id="verifyBtn" class="btn primary">✅ Validar</button>
     <button id="undoVerifyBtn" class="btn ghost">↩️ Deshacer última lectura</button>
     <hr>
@@ -741,7 +816,14 @@ function save(){
   renderAll();
 }
 
+let ixCamera = null;
+function ixFocusScan(id,delay=0){
+  if(ixCamera?.active())return;
+  const focus=()=>{ if(!ixCamera?.active())document.getElementById(id)?.focus(); };
+  if(delay)setTimeout(focus,delay);else focus();
+}
 function toast(msg, bad=false){
+  if(ixCamera?.active()){ixCamera.feedback(msg,bad);return;}
   const t=document.getElementById('toast');
   t.textContent=msg; t.style.display='block'; t.style.background=bad?'#7d1f24':'#113c2a';
   clearTimeout(window.__tt); window.__tt=setTimeout(()=>t.style.display='none',2200);
@@ -1064,10 +1146,10 @@ function addMovement(type, code, quantity, location, user, desc='', reference=''
     prod.locations[loc]=(prod.locations[loc]||0)+quantity;
   } else {
     if(prod.qty < quantity) { toast('Stock insuficiente',true); return false; }
-    prod.qty -= quantity;
     const loc=location||'SIN UBICACIÓN';
     const locQty=prod.locations[loc]||0;
-    if(locQty < quantity) { toast('Stock insuficiente en esa ubicación',true); return false; }
+    if(locQty < quantity) { toast('Stock insuficiente en esa ubicación',true); ixCamera?.retryLocation(); return false; }
+    prod.qty -= quantity;
     prod.locations[loc]=locQty-quantity;
   }
 
@@ -1235,14 +1317,33 @@ document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click
 
 // Las correcciones viajan con el movimiento en el respaldo JSON.
 function entryAudit(m){
-  return (m.entryChanges||[]).map(c=>'<div class="meta" style="border-left:2px solid var(--orange);padding-left:8px;margin-top:6px">Corregido · '+escapeHtml(fmtDate(c.time)+' · '+c.user+' · '+c.reason)+'<br>'+escapeHtml(c.summary)+'</div>').join('');
+  return (m.entryChanges||[]).map(c=>'<div class="meta" style="border-left:2px solid var(--orange);padding-left:8px;margin-top:6px">Corregido · '+escapeHtml(fmtDate(c.time)+' · Corrigió: '+c.user+(c.authorizedBy?' · Autorizó: '+c.authorizedBy:' · Sin autorización registrada')+' · Motivo: '+c.reason)+'<br>'+escapeHtml(c.summary)+'</div>').join('');
 }
 {
   const el = name=>document.getElementById('fix'+name);
   const origin = m=>m.location||'SIN UBICACIÓN';
   const info = m=>[fmtDate(m.time)+' · OC '+(m.reference||'—')+' · Factura '+(m.documentNo||'—'),
     m.code+' · '+m.desc, m.qty+' pzas · '+origin(m)+' · '+m.user].join('\n');
-  let selected, snapshot;
+  let selected, snapshot, revision=0;
+  const credentials = {"EHILARIO": ["9db5ac0bb6d04358aa42e0800b419b18", "d57204346b0ee0461cfa334418d44d025ebd8da396c0165b5ca4f1f606b4b5a4"], "ICRUZ": ["9f4262644e1e9252d9d44bd5332d48e8", "ac61ec5bcc11269bbdaec0eae57f54511563374ebbd4c3ba8701d3017c45fcd3"]};
+  async function validateApproval(name,secret){
+    if(!Object.hasOwn(credentials,name)||!secret)return false;
+    const [salt,expected]=credentials[name], encoder=new TextEncoder();
+    const key=await crypto.subtle.importKey('raw',encoder.encode(secret),'PBKDF2',false,['deriveBits']);
+    const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:encoder.encode(salt)},key,256);
+    return Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')===expected;
+  }
+  function clearApproval(){
+    revision++;
+    el('Approver').value=el('Key').value='';
+  }
+  el('Dialog').onclose=clearApproval;
+  for(const field of ['Desc','Loc','User','Reason','Approver']){
+    el(field).oninput=()=>{revision++;el('Key').value=''};
+  }
+  el('Key').oninput=()=>{revision++};
+  el('Key').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('Save').click()}};
+
   function search(limit=30){
     el('Search').hidden=false;
     el('Edit').hidden=true;
@@ -1271,6 +1372,7 @@ function entryAudit(m){
     if(!count)results.textContent='Sin entradas coincidentes en el Kardex.';
   }
   function edit(m){
+    clearApproval();
     selected=m;
     snapshot=localStorage.getItem(STORAGE_KEY);
     const p=state.inventory[m.code];
@@ -1292,10 +1394,13 @@ function entryAudit(m){
     el('Query').focus();
   };
   el('Close').onclick=()=>el('Dialog').close();
-  el('Back').onclick=()=>search();
+  el('Back').onclick=()=>{clearApproval();search()};
   el('Query').oninput=()=>search();
   el('Query').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
-  el('Save').onclick=()=>{
+  el('Save').onclick=async()=>{
+    if(el('Save').disabled)return;
+    const authorizedBy=el('Approver').value, secret=el('Key').value.trim(), ticket=revision;
+    el('Key').value='';
     const fail=msg=>{el('Error').textContent=msg};
     const m=selected, p=state.inventory[m.code], idx=state.kardex.indexOf(m);
     const desc=el('Desc').value.trim(), loc=el('Loc').value.trim();
@@ -1322,13 +1427,23 @@ function entryAudit(m){
       changes.push('Ubicación: '+from+' → '+loc+' ('+n+' pzas)');
     }
     const summary=changes.join(' · ');
-    if(!confirm('OC '+m.reference+' · '+m.code+'\n'+summary+'\n¿Aplicar sin cambiar la existencia total?'))return;
+    if(!Object.hasOwn(credentials,authorizedBy)||!secret)return fail('Selecciona EHILARIO o ICRUZ e ingresa su clave personal.');
+    el('Save').disabled=true;
+    el('Error').textContent='Verificando autorización…';
+    let valid=false;
+    try{ valid=await validateApproval(authorizedBy,secret); }
+    catch{ return fail('No se pudo verificar la autorización. Abre Inventix por HTTPS en un navegador actualizado.'); }
+    finally{el('Save').disabled=false}
+    if(ticket!==revision||selected!==m||!el('Dialog').open)return fail('Revisa los cambios y vuelve a autorizar.');
+    el('Error').textContent='';
+    if(!valid)return fail('Autorización rechazada. Verifica el usuario y su clave.');
+    if(!confirm('Autoriza: '+authorizedBy+'\nCorrige: '+user+' · '+reason+'\nOC '+m.reference+' · '+m.code+'\n'+summary+'\n¿Aplicar sin cambiar la existencia total?'))return;
     try{
       if(!snapshot||localStorage.getItem(STORAGE_KEY)!==snapshot)return fail('Los datos cambiaron. Recarga y revisa la entrada.');
       const saved=JSON.parse(snapshot);
       if(JSON.stringify(saved.inventory)!==JSON.stringify(state.inventory)||JSON.stringify(saved.kardex)!==JSON.stringify(state.kardex))
         return fail('Inventario o Kardex desactualizado. Recarga antes de corregir.');
-      const audit={time:nowISO(),user,reason,summary,previousDesc:m.desc,previousLocation:m.location,previousInventoryDesc:p.desc,desc,location:loc};
+      const audit={time:nowISO(),user,authorizedBy,reason,summary,previousDesc:m.desc,previousLocation:m.location,previousInventoryDesc:p.desc,desc,location:loc};
       const updated={...m,desc:rename?desc:m.desc,location:move?loc:m.location,entryChanges:[...(m.entryChanges||[]),audit]};
       const product={...p,locations,desc:rename?desc:p.desc};
       saved.inventory[m.code]=product;
@@ -1367,7 +1482,7 @@ function entryAudit(m){
     if(event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
     syncDescription();
-    if(lastCode) (description.value ? quantity : description).focus();
+    if(lastCode) ixFocusScan(description.value ? quantity.id : description.id);
   });
   button.addEventListener('click', () => {
     if(button.disabled) return;
@@ -1379,7 +1494,8 @@ function entryAudit(m){
       code.value = description.value = quantity.value = location.value = '';
       lastCode = '';
       description.placeholder = 'Producto';
-      code.focus();
+      if(ixCamera?.active())ixCamera.saved('eCode');
+      else ixFocusScan('eCode');
     } finally {
       setTimeout(() => { button.disabled = false; },800);
     }
@@ -1388,7 +1504,7 @@ function entryAudit(m){
 document.getElementById('saveExit').addEventListener('click',()=>{
   const btn=document.getElementById('saveExit'); btn.disabled=true;
   const ok=addMovement('SALIDA',sCode.value,sQty.value,sLoc.value,sUser.value,'',sOV.value,sDoc.value);
-  if(ok){ sQty.value=''; }
+  if(ok){ sQty.value=''; ixCamera?.saved('sCode'); }
   setTimeout(()=>btn.disabled=false,800);
 });
 let lastVerifyRead={key:'',time:0};
@@ -1457,7 +1573,7 @@ function registerVerifyRead(rawCode){
     if(next){state.verifyTechUPC=state.verifyTechUPC||{};state.verifyTechUPC[oc]=next.code;}
   }
   save(); vCode.value='';
-  setTimeout(()=>vCode.focus(),20);
+  ixFocusScan('vCode',20);
   const bad=['NO EXISTE','OTRA OC','EXCEDENTE','DUPLICADA','UPC INCORRECTO'].includes(result);
   let msg=result;
   if(result==='NO EXISTE')msg=tech?'SERIE NO EXISTE en la orden':'NO EXISTE en la orden';
@@ -1474,7 +1590,7 @@ function registerVerifyRead(rawCode){
 document.getElementById('verifyBtn').addEventListener('click',()=>registerVerifyRead(vCode.value));
 document.getElementById('vCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();registerVerifyRead(e.target.value);}});
 document.getElementById('vTechUPC').addEventListener('change',e=>{
-  const oc=idText(vOC.value);state.verifyTechUPC=state.verifyTechUPC||{};state.verifyTechUPC[oc]=idText(e.target.value);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));refreshVerifyTechPanel();vCode.focus();
+  const oc=idText(vOC.value);state.verifyTechUPC=state.verifyTechUPC||{};state.verifyTechUPC[oc]=idText(e.target.value);localStorage.setItem(STORAGE_KEY,JSON.stringify(state));refreshVerifyTechPanel();ixFocusScan('vCode');
 });
 
 document.getElementById('undoVerifyBtn').addEventListener('click',()=>{
@@ -1490,7 +1606,7 @@ document.getElementById('undoVerifyBtn').addEventListener('click',()=>{
       }else if(Number(exp.scanned||0)>0) exp.scanned=Number(exp.scanned||0)-1;
     }
   }
-  state.verify.shift();save();toast('Última lectura deshecha');setTimeout(()=>vCode.focus(),20);
+  state.verify.shift();save();toast('Última lectura deshecha');ixFocusScan('vCode',20);
 });
 
 function verifyExceptionTarget(){
@@ -1653,7 +1769,7 @@ document.getElementById('savePhysical').addEventListener('click',()=>{
     id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),
     code,qty:q,location:String(pLoc.value||'').trim(),user:String(pUser.value||'').trim(),time:nowISO()
   });
-  save(); pQty.value=''; toast('Conteo físico registrado');
+  save(); pQty.value=''; toast('Conteo físico registrado'); ixCamera?.saved('pCode');
 });
 document.getElementById('exportPhysicalBtn').addEventListener('click',()=>{
   const rows=[['CODIGO','CANTIDAD_FISICA','UBICACION','RESPONSABLE','FECHA_HORA']];
@@ -1708,7 +1824,7 @@ document.getElementById('importVerifyFile').addEventListener('change',async e=>{
     save();const sm=expectedSummary(vOC.value);
     const modeText=techSeries?`TECH ${techSeries} series${qtyPieces?' + '+qtyPieces+' pzas':''}`:`${sm.total} piezas`;
     toast(`Verify cargado: ${ocOrder.length} OC · ${modeText}${duplicateSeries?' · '+duplicateSeries+' series duplicadas ignoradas':''}`);
-    setTimeout(()=>vCode.focus(),50);
+    ixFocusScan('vCode',50);
   }catch(err){console.error(err);toast(err.message||'No se pudo importar la orden',true);}
   e.target.value='';
 });
@@ -2467,7 +2583,7 @@ function confirmOfficeDepotGate(){
       save();renderDistribution();toast(`Caja ${g.store} cerrada · ahora confirma TARIMA del BLOQUE ${g.block}`);return;
     }
     save();renderDistribution();toast(`CAJA/TIENDA ${g.store} cerrada · continúa`);
-    setTimeout(()=>{try{dScanCode.focus()}catch(e){}},80);
+    ixFocusScan('dScanCode',80);
     return;
   }
   if(g.type==='BLOCK'){
@@ -2481,7 +2597,7 @@ function confirmOfficeDepotGate(){
     finalizeOfficeDepotDistribution(d);return;
     }
     save();renderDistribution();toast(`BLOQUE ${g.block} / TARIMA cerrada · siguiente bloque liberado`);
-    setTimeout(()=>{try{dScanCode.focus()}catch(e){}},80);
+    ixFocusScan('dScanCode',80);
   }
 }
 function registerOfficeDepotVariant(){
@@ -2601,7 +2717,7 @@ function confirmLiverpoolMazo(){
   d.events=d.events||[];
   d.events.push({time:nowISO(),type:'CAMBIO_MAZO',from:pending.from,to:pending.to,detail:`Mazo ${pending.from} → ${pending.to} confirmado`,...employee});
   save();renderDistribution();toast(`Mazo ${pending.to} confirmado · continúa con la siguiente tienda`);
-  setTimeout(()=>document.getElementById('dScanCode')?.focus(),100);
+  ixFocusScan('dScanCode',100);
 }
 function renderUnifiedDistributionGuide(d){
   const title=document.getElementById('dUnifiedGuideTitle'),detail=document.getElementById('dUnifiedGuideDetail');
@@ -2739,7 +2855,7 @@ function distEmployee(){
   return no&&name?{employeeNo:no,user:name}:null;
 }
 function requireDistEmployee(){
-  const emp=distEmployee();if(!emp){toast('Ingresa un número de empleado registrado antes de operar',true);document.getElementById('dEmployeeNo')?.focus();return null;}return emp;
+  const emp=distEmployee();if(!emp){toast('Ingresa un número de empleado registrado antes de operar',true);ixFocusScan('dEmployeeNo');return null;}return emp;
 }
 function refreshDistEmployee(){
   const no=String(document.getElementById('dEmployeeNo')?.value||'').trim();
@@ -2809,7 +2925,7 @@ function startDistribution(){
     if(unresolvedSeq.length)return toast(`Office Depot: faltan UPC de SKU SEQ ${unresolvedSeq.join(', ')}.`,true);
     const rows=officeDepotExecutionRows(selected.rows,selected.oc);
     state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_DEPOT',oc:idText(selected.oc),store:'POR BLOQUES',masterExpected:'',rows,scans:[],boxClosures:[],blockClosures:[],variants:[],officeGate:null,startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'BOTTOM_UP_BY_BLOCK_STORE_GROUPED',validationMode:'VISUAL_STORE_MASTER_PLUS_UPC_SCAN'};
-    save();renderDistribution();toast('Office Depot iniciado · ABAJO→ARRIBA · misma tienda agrupada · cierre de caja y bloque');setTimeout(()=>{try{dScanCode.focus()}catch(e){}},80);return;
+    save();renderDistribution();toast('Office Depot iniciado · ABAJO→ARRIBA · misma tienda agrupada · cierre de caja y bloque');ixFocusScan('dScanCode',80);return;
   }
   if(isOfficeMaxProfile(profile)){
     const selected=distGroups().find(g=>g.key===dImportedGroup.value) || distGroups().find(g=>isOfficeMaxProfile(g.profile)&&idText(g.oc)===idText(dOC.value));
@@ -2821,7 +2937,7 @@ function startDistribution(){
     }
     const rows=officeMaxExecutionRows(selected.rows);
     state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_MAX',oc:idText(selected.oc),store:'POR TIENDAS',masterExpected:'',rows,scans:[],boxClosures:[],variants:[],startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'FILE_ORDER_AUTO_STORE_ADVANCE',validationMode:'SKU_SEQUENCE_PLUS_UPC_QTY'};
-    save();renderDistribution();toast('Office Max iniciado · SKU SEQ visible · salto automático de tienda');setTimeout(()=>{try{dScanCode.focus()}catch(e){}},80);return;
+    save();renderDistribution();toast('Office Max iniciado · SKU SEQ visible · salto automático de tienda');ixFocusScan('dScanCode',80);return;
   }
   const rows=parseDistExpected(dExpected.value),oc=idText(dOC.value),store=String(dStore.value||'').trim().toUpperCase();
   if(!oc)return toast('Ingresa o selecciona la OC',true);if(!store)return toast('Ingresa o selecciona la tienda / destino',true);if(!rows.length)return toast('No hay UPC/SKU esperados para esta distribución',true);
@@ -2886,7 +3002,7 @@ function confirmOfficeDepotUPC(input){
     triggerOfficeDepotBoxGate(d,expected.block,expected.store);
   }
   save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');
-  if(!officeDepotGate(d))setTimeout(()=>{try{dScanCode.focus()}catch(e){}},70);
+  if(!officeDepotGate(d))ixFocusScan('dScanCode',70);
 }
 function confirmOfficeMaxUPC(input){
   const employee=ensureDistValidator();if(!employee)return;
@@ -2910,7 +3026,7 @@ function confirmOfficeMaxUPC(input){
     else{result='UPC NO SOLICITADO';message=`UPC NO SOLICITADO · ${upc} no pertenece a la OC ${d.oc}. Esperado: TIENDA ${expected.store} · SKU ${expected.skuSeq}`;}
   }
   d.scans=d.scans||[];d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_MAX',oc:d.oc,pallet:expected.pallet||'',store:expected.store,expectedStore:expected.store,skuSeq:expected.skuSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
-  dScanCode.value='';save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');setTimeout(()=>{try{dScanCode.focus()}catch(e){}},70);
+  dScanCode.value='';save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');ixFocusScan('dScanCode',70);
 }
 function liverpoolUPCCount(d){return new Set((d?.rows||[]).map(r=>idText(r.upc)).filter(Boolean)).size;}
 function liverpoolStoreCount(d){return new Set((d?.rows||[]).map(r=>r.store)).size;}
@@ -2929,7 +3045,7 @@ function prevalidateLiverpool(){
  const f=document.getElementById('dLiverpoolFeedback');
  if(f){f.style.display='block';f.style.background=result==='CORRECTO'?'#065f46':'#7f1d1d';f.textContent=result==='CORRECTO'?`✓ UPC CORRECTO · ${d.prevalidated.length}/${liverpoolUPCCount(d)} REFERENCIAS VALIDADAS`:`✕ ${result}`;}
  toast(`${result} · prevalidación ${d.prevalidated.length}/${liverpoolUPCCount(d)}`,result!=='CORRECTO');
- if(d.prevalidated.length===liverpoolUPCCount(d)){document.getElementById('dLiverpoolPreDetails').open=false;setTimeout(()=>document.getElementById('dScanCode')?.focus(),100);}
+ if(d.prevalidated.length===liverpoolUPCCount(d)){document.getElementById('dLiverpoolPreDetails').open=false;ixFocusScan('dScanCode',100);}
 }
 function scanLiverpool(input){
  const employee=ensureDistValidator();if(!employee)return;
@@ -2955,8 +3071,8 @@ function scanLiverpool(input){
  if(result==='CORRECTO'){
    const rows=d.rows.filter(r=>r.store===next.store);
    if(rows.every(r=>r.done===r.expected)){
-     setTimeout(()=>{const hu=document.getElementById('dLiverpoolHU');hu?.focus();document.getElementById('dLiverpoolHUWrap')?.scrollIntoView({block:'center',behavior:'smooth'});},100);
-   }else setTimeout(()=>document.getElementById('dScanCode')?.focus(),80);
+     if(!ixCamera?.active())setTimeout(()=>{if(ixCamera?.active())return;ixFocusScan('dLiverpoolHU');document.getElementById('dLiverpoolHUWrap')?.scrollIntoView({block:'center',behavior:'smooth'});},100);
+   }else ixFocusScan('dScanCode',80);
  }
 }
 function closeLiverpoolStore(){
@@ -2970,14 +3086,14 @@ function closeLiverpoolStore(){
  const rows=d.rows.filter(r=>r.store===target),hu=rows[0]?.master;
  if(rows.some(r=>r.done!==r.expected))return toast('Tienda incompleta',true);
  const scanned=idText(document.getElementById('dLiverpoolHU').value);
- if(scanned!==hu){d.events=d.events||[];d.events.push({time:nowISO(),type:'HU_INCORRECTA',store:target,code:scanned,expected:hu,...employee});save();const f=document.getElementById('dLiverpoolFeedback');if(f){f.style.display='block';f.style.background='#7f1d1d';f.textContent='✕ HU INCORRECTA · NO SE CIERRA LA CAJA';}document.getElementById('dLiverpoolHU')?.focus();return toast('HU INCORRECTA · esperada '+hu,true);}
+ if(scanned!==hu){d.events=d.events||[];d.events.push({time:nowISO(),type:'HU_INCORRECTA',store:target,code:scanned,expected:hu,...employee});save();const f=document.getElementById('dLiverpoolFeedback');if(f){f.style.display='block';f.style.background='#7f1d1d';f.textContent='✕ HU INCORRECTA · NO SE CIERRA LA CAJA';}ixFocusScan('dLiverpoolHU');return toast('HU INCORRECTA · esperada '+hu,true);}
  d.boxClosures.push({time:nowISO(),store:target,master:hu,expectedQty:rows.reduce((n,r)=>n+r.expected,0),status:'OK',boxType:rows[0]?.boxType||'',validation:'HU + POSICIONES + UPC + CONTROL DISTRIBUCION',...employee});
  d.events=d.events||[];d.events.push({time:nowISO(),type:'CIERRE_TIENDA',store:target,code:hu,boxType:rows[0]?.boxType||'',...employee});
  document.getElementById('dLiverpoolHU').value='';save();renderDistribution();
  const f=document.getElementById('dLiverpoolFeedback');
  if(f){f.style.display='block';f.style.background='#065f46';f.textContent='✓ CAJA CERRADA · TIENDA '+target+' · HU '+hu+' · SIGUIENTE TIENDA LISTA';}
  toast('TIENDA '+target+' cerrada · HU '+hu);
- setTimeout(()=>{try{document.getElementById('dScanCode').focus()}catch(e){}},80);
+ ixFocusScan('dScanCode',80);
 }
 function scanDistribution(input){
   const employee=ensureDistValidator();if(!employee)return;
@@ -3444,7 +3560,7 @@ document.getElementById('dOfficeHUConfirm').addEventListener('click',confirmOffi
 document.getElementById('dHUAttachFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await attachHUToActiveSession(f);}catch(err){document.getElementById('dHUAttachStatus').textContent='❌ '+err.message;toast(err.message,true);}e.target.value='';});
 document.getElementById('dOfficeHUScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmOfficeMaxHU();}});
 document.getElementById('dOfficePreAcknowledge').addEventListener('click',documentOfficePreDifference);
-document.getElementById('dOfficePreScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('dOfficePreQty').focus();}});
+document.getElementById('dOfficePreScan').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ixFocusScan('dOfficePreQty');}});
 document.getElementById('dOfficePreQty').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();prevalidateOfficeUPC();}});
 document.getElementById('dLiverpoolPreDetails').addEventListener('toggle',function(){this.dataset.manuallyOpened=this.open?'1':'';});
 document.getElementById('dLiverpoolPreScan').addEventListener('keydown',e=>{if(e.key==='Enter')prevalidateLiverpool()});
@@ -3603,7 +3719,7 @@ function renderEnvironment(){
   const secure=window.isSecureContext || location.hostname==='localhost';
   const sb=document.getElementById('secureBadge'), sn=document.getElementById('secureNote');
   if(sb){ sb.textContent=secure?'HTTPS / datos locales':'Archivo local / datos locales'; sb.className='pill ok'; }
-  if(sn){ sn.textContent='Modo ágil sin cámara: usa lector físico/Bluetooth/USB o captura manual. En Verify y Distribution, Enter valida de inmediato sin abrir permisos ni una segunda pantalla.'; }
+  if(sn){ sn.textContent='Cámara continua disponible. También puedes validar con Enter desde el teclado o con lector físico.'; }
 }
 async function cleanupLegacyPWA(){
   let removedSW=0, removedCaches=0;
@@ -3718,108 +3834,484 @@ document.getElementById('dEmployeeSaveBtn')?.addEventListener('click',saveDistEm
 refreshDistEmployee();renderEmployeeList();
 </script>
 
-<div id="ixScanOverlay" role="dialog" aria-modal="true" aria-label="Lector Inventix" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.95);color:white;padding:15px;overflow:auto">
- <div style="max-width:520px;margin:auto"><h2 style="color:white">📷 INVENTIX · Escáner universal</h2><p id="ixScanStatus" aria-live="polite">Preparando lector...</p>
- <video id="ixScanVideo" autoplay muted playsinline style="display:none;width:100%;max-height:52vh;background:black;border:2px solid #38bdf8;border-radius:12px"></video>
- <div id="ixScanFallback" style="width:100%;min-height:220px"></div>
- <p style="font-size:12px;color:#ddd">Cámara trasera · UPC/EAN, Code 128, QR. Al detectar un código se detiene para evitar lecturas dobles.</p>
- <button type="button" id="ixScanCancel" class="btn secondary" style="width:100%">✕ Cerrar cámara</button></div>
-</div>
-
 <script>
-/* Inventix CORE · Lector universal único, integrado con formularios existentes. */
-(()=>{
- 'use strict';
- const overlay=document.getElementById('ixScanOverlay'),video=document.getElementById('ixScanVideo');
- const status=document.getElementById('ixScanStatus'),fallback=document.getElementById('ixScanFallback');
- let stream=null,reader=null,live=false,generation=0,done=false,autoNextTimer=null,stoppedByUser=false,lastDelivery=null;
- const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'];
- function note(t){status.textContent=t;}
- async function stop(){
-   live=false;generation++;
-   if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=null;}
-   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-   if(reader){const r=reader;reader=null;try{await r.stop();}catch(_){}try{await r.clear();}catch(_){}}
-   video.pause();video.srcObject=null;video.style.display='none';fallback.innerHTML='';overlay.style.display='none';
- }
- function loadLibrary(){return new Promise((resolve,reject)=>{
-   if(window.Html5Qrcode)return resolve();
-   const existing=document.querySelector('script[data-ix-scanner-lib]');
-   if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
-   const s=document.createElement('script');s.dataset.ixScannerLib='1';
-   s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
-   s.onload=resolve;s.onerror=()=>reject(new Error('No se pudo cargar el lector alternativo; revisa internet.'));
-   document.head.appendChild(s);
- });}
- function nextAutomaticTarget(target){
-  const d=state.activeDistribution;
-  if(!d||d.pausedAt||!(isOfficeMaxProfile(d.profile)||isOfficeDepotProfile(d.profile)))return null;
-  if(target==='dOfficeHUScan'){
-    if(isOfficeMaxProfile(d.profile)&&officeNextHUPending(d))return 'dOfficeHUScan';
-    return isOfficeMaxProfile(d.profile)&&nextOfficeMaxRow(d)?'dScanCode':null;
+/* INVENTIX Core · Una sesión por pantalla. Se cambia el destino sin reiniciar el video. */
+ixCamera=(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const panel=$('ixScanOverlay'), video=$('ixScanVideo'), fallback=$('ixScanFallback');
+  const pause=$('ixScanPause'), status=$('ixScanStatus'), result=$('ixScanResult');
+  const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code','itf'];
+  const manual={
+    eCode:['Entrada · Producto','Revisa la descripción y la cantidad. Puedes leer la ubicación o guardar.'],
+    eLoc:['Entrada · Ubicación','Verifica los datos y guarda la entrada.'],
+    pCode:['Conteo · Producto','Captura la cantidad. Puedes leer la ubicación o registrar el conteo.'],
+    pLoc:['Conteo · Ubicación','Revisa los datos y registra el conteo.'],
+    sOV:['Salida · Referencia','Comprueba la referencia de la salida.'],
+    sCode:['Salida · Producto','Revisa la cantidad y la ubicación antes de guardar.'],
+    sLoc:['Salida · Ubicación','Revisa los datos y guarda la salida.'],
+    dMasterScan:['Etiqueta máster','Revisa la etiqueta y confirma el cierre.'],
+    dOfficePreScan:['Prevalidación · UPC','Captura la cantidad física y valida el conteo.'],
+    dLiverpoolPreScan:['Prevalidación · UPC','Confirma el UPC de muestra.'],
+    dLiverpoolHU:['Cierre · HU','Comprueba la etiqueta y confirma el cierre de tienda.'],
+    dOfficeDepotHUScan:['Cierre · HU','Revisa la máster y confirma el cierre de la caja.']
+  };
+  const actions={vCode:'verifyBtn',dScanCode:'dScanBtn',dOfficeHUScan:'dOfficeHUConfirm'};
+  const again='Retira el código para leer otro igual.';
+  let session=null,device=null,mountNo=0,loading=null;
+  $('ixScanBadge').textContent=TEST_MODE?'PRUEBA':'OPERACIÓN REAL';
+  $('ixScanBadge').classList.toggle('test',TEST_MODE);
+  function blurInput(){
+    const f=document.activeElement;
+    if(f?.matches('input,textarea,select,[contenteditable]'))f.blur();
+    try{navigator.virtualKeyboard?.hide();}catch(_){}
   }
-  if(target!=='dScanCode')return null;
-  if(isOfficeMaxProfile(d.profile)&&officeNextHUPending(d))return 'dOfficeHUScan';
-  if(isOfficeDepotProfile(d.profile)&&officeDepotGate(d))return null;
-  const next=isOfficeMaxProfile(d.profile)?nextOfficeMaxRow(d):nextOfficeDepotRow(d);
-  return next&&officePrevalidated(d)?'dScanCode':null;
- }
- function queueAutomaticScanner(target){
-  if(stoppedByUser)return;
-  const follow=nextAutomaticTarget(target);if(!follow)return;
-  autoNextTimer=setTimeout(()=>{
-    autoNextTimer=null;
-    if(stoppedByUser||document.hidden)return;
-    if(nextAutomaticTarget(target)!==follow)return;
-    // La cámara se vuelve a abrir sin nuevo clic; los candados y el HU mandan.
-    open(follow,true);
-  },1050);
- }
- async function deliver(raw,target,auto){
-   if(done)return;
-   const value=String(raw||'').trim();if(!value)return;
-   const now=Date.now();
-   if(lastDelivery&&lastDelivery.target===target&&lastDelivery.value===value&&now-lastDelivery.time<1300)return;
-   done=true;lastDelivery={target,value,time:now};
-   await stop();
-   const field=document.getElementById(target);if(!field)return;
-   field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
-   if(auto&&target==='vCode')document.getElementById('verifyBtn')?.click();
-   if(auto&&target==='dScanCode')document.getElementById('dScanBtn')?.click();
-   if(auto&&target==='dOfficeHUScan')document.getElementById('dOfficeHUConfirm')?.click();
-   if(typeof toast==='function')toast('Código leído: '+value);
-   if(auto)queueAutomaticScanner(target);
- }
- async function open(target,auto){
-   await stop();done=false;stoppedByUser=false;
-   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){toast('La cámara requiere HTTPS o localhost. Publica la app y ábrela desde su enlace.',true);return;}
-   overlay.style.display='block';note('Iniciando cámara trasera…');const current=++generation;
-   try{
-     if(typeof window.BarcodeDetector==='function'){
-       const supported=await BarcodeDetector.getSupportedFormats();const selected=formats.filter(x=>supported.includes(x));
-       if(selected.length){
-         const detector=new BarcodeDetector({formats:selected});
-         stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
-         if(current!==generation){stream.getTracks().forEach(t=>t.stop());return;}
-         video.style.display='block';video.srcObject=stream;await video.play();live=true;note('Apunta al código');
-         const loop=async()=>{
-           if(!live||current!==generation||done)return;
-           try{if(video.readyState>=2){const results=await detector.detect(video);if(results.length){deliver(results[0].rawValue,target,auto);return;}}}
-           catch(e){note('Reintentando lectura: '+e.message);}
-           if(live&&current===generation)setTimeout(loop,150);
-         };loop();return;
-       }
-     }
-     note('Cargando lector compatible…');await loadLibrary();if(current!==generation)return;
-     reader=new Html5Qrcode('ixScanFallback',{verbose:false});
-     await reader.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:180}},value=>deliver(value,target,auto),()=>{});
-     if(current!==generation){await stop();return;}
-     live=true;note('Apunta al código');
-   }catch(e){await stop();toast('Cámara no disponible: '+(e.name==='NotAllowedError'?'autoriza el permiso de cámara':e.message),true);}
- }
- document.querySelectorAll('.ix-scan-launch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.ixTarget,b.dataset.ixAuto==='true')));
- document.getElementById('ixScanCancel').addEventListener('click',()=>{stoppedByUser=true;stop();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stoppedByUser=true;stop();}});window.addEventListener('pagehide',()=>{stoppedByUser=true;stop();});
+  function lockFields(activeId){
+    // La HU de Office Depot se vuelve a crear al renderizar la tienda.
+    document.querySelectorAll('button.ix-scan-launch').forEach(b=>{
+      const id=b.dataset.ixTarget,f=$(id);
+      if(!f)return;
+      if(!session){
+        b.removeAttribute('aria-pressed');
+        if(!f.hasAttribute('data-ix-lock'))return;
+        const [ro,im]=JSON.parse(f.dataset.ixLock);
+        f.readOnly=ro;
+        if(im==null)f.removeAttribute('inputmode');else f.setAttribute('inputmode',im);
+        delete f.dataset.ixLock;
+        return;
+      }
+      b.setAttribute('aria-pressed',String(id===activeId));
+      if(!f.hasAttribute('data-ix-lock')){
+        f.dataset.ixLock=JSON.stringify([f.readOnly,f.getAttribute('inputmode')]);
+        f.readOnly=true;f.setAttribute('inputmode','none');
+      }
+    });
+  }
+  function feedback(msg,bad=false){
+    result.classList.toggle('bad',!!bad);
+    result.textContent=(bad?'⚠ ':'')+String(msg);
+    result.scrollTop=0;
+  }
+  const step=(id,title,hint='',control=id)=>({id,title,hint,control});
+  const wait=(title,hint,control)=>step('',title,hint,control);
+  function distributionStep(request){
+    const d=state.activeDistribution;
+    if(!d)return request==='dOfficePreScan'?step(request,manual[request][0]):wait('Sin distribución activa','Selecciona la OC e inicia la distribución.','dStartBtn');
+    if(d.pausedAt)return wait('Distribución pausada','Reanuda la jornada para seguir leyendo.','dPauseBtn');
+    if(distEmployee()?.employeeNo!==sessionValidator(d).employeeNo)return wait('Verifica el operador','Identifica al validador asignado o confirma el relevo.','dEmployeeNo');
+    const max=isOfficeMaxProfile(d.profile),depot=isOfficeDepotProfile(d.profile),liv=isLiverpoolProfile(d.profile);
+    if((max||depot)&&!officePrevalidated(d)){
+      if(d.officePrePending)return wait('Diferencia de conteo','Revisa la cantidad o documenta la diferencia para continuar.','dOfficePreAlert');
+      return step('dOfficePreScan','Prevalidación · UPC','Cuenta las piezas de cada referencia.');
+    }
+    if(max){
+      const p=officeNextHUPending(d);
+      if(p)return p.expected?step('dOfficeHUScan','HU · Tienda '+p.store,'Escanea la HU física para validar el cierre.'):
+        wait('Falta la HU de la tienda '+p.store,'Vincula la HU del archivo de la OC.','dHUAttachPanel');
+    }
+    if(depot){
+      const g=officeDepotGate(d);
+      if(g?.type==='BOX'&&officeHUForStore(d,g.store,g.block))return step('dOfficeDepotHUScan','HU · Tienda '+g.store,'Lee la etiqueta y confirma el cierre de caja.');
+      if(g)return wait(g.type==='BOX'?'Cierre · Tienda '+g.store:'Tarima · Bloque '+g.block,'Verifica y confirma el cierre para continuar.','dOfficeGateConfirm');
+    }
+    if(liv){
+      if((d.prevalidated||[]).length!==liverpoolUPCCount(d))return step('dLiverpoolPreScan','Prevalidación · UPC','Lee una referencia de muestra.');
+      const m=liverpoolMazoPendiente(d);
+      if(m)return wait('Cambio de mazo '+m.from+' → '+m.to,'Prepara y confirma el nuevo mazo.','dLiverpoolMazoConfirm');
+      const first=d.rows.find(r=>!d.boxClosures.some(c=>c.store===r.store));
+      if(first&&d.rows.filter(r=>r.store===first.store).every(r=>r.done===r.expected))
+        return step('dLiverpoolHU','HU · Tienda '+first.store,'Lee la HU física y confirma el cierre.');
+    }
+    if(max||depot||liv){
+      const r=max?nextOfficeMaxRow(d)?.row:depot?nextOfficeDepotRow(d)?.row:liverpoolNext(d);
+      if(!r)return wait('Piezas completas','Revisa el cierre final de la distribución.','dCloseBtn');
+      if(max&&!officeValidAssignedSeq(r))return wait('Falta la secuencia oficial','Vincula el archivo de la OC.','dHUAttachPanel');
+      return step('dScanCode','Tienda '+r.store+' · Sec. '+(r.assignedSeq||r.skuSeq||'—')+' · Faltan '+(r.expected-r.done),'UPC '+(r.upc||r.code));
+    }
+    const t=distTotals(d);
+    return !t.pending||request==='dMasterScan'?step('dMasterScan','Etiqueta máster','Escanea la etiqueta de cierre.'):
+      step('dScanCode','UPC · '+d.store+' · Faltan '+t.pending,'OC '+d.oc);
+  }
+  function nextStep(s){
+    if(s.prefix)return formStep(s);
+    if(s.page==='distribution')return distributionStep(s.request);
+    if(s.page==='verifyOperational'){
+      const oc=idText($('vOC').value);
+      if(!oc||!$('vUser').value.trim())return wait('Verify · Faltan datos','Indica la OC y el operador.',oc?'vUser':'vOC');
+      const tech=isTechOC(oc),summary=expectedSummary(oc);
+      const label=tech?'Serie · UPC '+$('vTechUPC').value:'Verify · OC '+oc;
+      return step('vCode',label,summary.total?summary.scanned+' de '+summary.total+' validadas · Faltan '+summary.missing:'Escanea un código a la vez.');
+    }
+    return wait('Cámara en espera','Elige el campo que deseas leer.');
+  }
+  function showControl(id){
+    const s=session;
+    requestAnimationFrame(()=>{
+      if(!s||session!==s||s.plan.control!==id)return;
+      const el=$(id);if(!el)return;
+      if(el.closest('#dOfficePre')&&state.activeDistribution){
+        $('dGlobalUPCPreview').style.display='block';
+        $('dOfficePre').style.display='block';
+      }
+      let parent=el.closest('details');
+      while(parent){parent.open=true;parent=parent.parentElement?.closest('details');}
+      const box=el.getBoundingClientRect(),top=panel.getBoundingClientRect().bottom+10,bottom=innerHeight-77;
+      if(box.top<top+32||box.bottom>bottom)window.scrollBy(0,box.top-top-Math.max(0,(bottom-top-box.height)*.30));
+    });
+  }
+  function paint(){
+    const s=session;if(!s)return;
+    const p=s.plan;
+    $('ixScanTarget').textContent=p.title;
+    const ready=device?.ready, blocked=!p.id||s.hold||s.paused||s.editing||!ready;
+    panel.toggleAttribute('data-wait',blocked);
+    panel.toggleAttribute('data-editing',!!s.editing);
+    $('ixScanMode').textContent=!ready?'INICIANDO':s.paused?'EN PAUSA':!p.id||s.hold||s.editing?'EN ESPERA':'LEYENDO';
+    pause.textContent=s.paused?'Reanudar':s.hold?'Releer':'Pausar';
+    let msg=p.hint;
+    if(s.paused)msg='Lectura en pausa. Toca Reanudar para seguir.';
+    else if(s.hold)msg=p.control==='dOfficePreBtn'?'Valida el código y la cantidad física para continuar.':manual[p.id]?.[1]||p.hint;
+    else if(s.editing&&p.id)msg='Termina de escribir para seguir leyendo.';
+    else if(!ready)msg='Preparando la cámara…';
+    else if(s.warning)msg=s.warning;
+    else if(s.blocked&&s.lastTarget===p.id&&['vCode','dScanCode'].includes(p.id))msg=msg.endsWith('.')?msg+' '+again:[msg,again].filter(Boolean).join(' · ');
+    status.textContent=msg;
+  }
+  function refresh(reveal=false){
+    const s=session;if(!s)return;
+    if(!$(s.page)?.classList.contains('on'))return close();
+    if(s.page==='distribution'){
+      if(s.distribution&&s.distribution!==state.activeDistribution)return close();
+      s.distribution=state.activeDistribution;
+    }
+    const before=s.plan, p=nextStep(s);
+    if(before?.id!==p.id){s.hold=false;s.warning='';reveal=true;}
+    if(s.hold&&confirmations[p.id])p.control=p.id==='dOfficePreScan'&&s.qtyReady?'dOfficePreBtn':confirmations[p.id];
+    s.plan=p;
+    s.revision++;
+    document.querySelectorAll('.ix-camera-next').forEach(f=>f.classList.remove('ix-camera-next'));
+    if(p.control)$(p.control)?.classList.add('ix-camera-next');
+    const advance=$('ixScanNext');
+    const optionalLoc=s.prefix&&p.id===s.prefix+'Loc'&&s.formStarted;
+    advance.hidden=!!s.paused||!(optionalLoc||(!p.id&&s.prefix&&p.control!==saveButtons[s.prefix])||(p.control==='dOfficePreQty'&&s.hold));
+    advance.textContent=optionalLoc?'Omitir ubicación':'Siguiente';
+    lockFields(p.id);
+    paint();
+    if(reveal&&p.control)showControl(p.control);
+  }
+  function saved(target){
+    if(!session||!session.prefix||!$(target)?.closest('.page.on'))return;
+    session.request=target;session.hold=false;session.warning='';
+    session.formStarted=false;session.skipDesc=false;session.skipUser=false;session.locationReady=false;
+    // Una pieza nueva no reutiliza el UPC ni la ubicación de la anterior.
+    $(session.prefix+'Code').value='';$(session.prefix+'Loc').value='';
+    blurInput();refresh(true);
+  }
+  function deliver(s,value){
+    const id=s.plan.id,field=$(id),action=actions[id];
+    if(!field||field.disabled||(action&&(!$(action)||$(action).disabled)))return refresh();
+    // Las reglas de negocio siguen en los mismos botones y validadores.
+    field.value=value;
+    for(const type of ['input','change'])field.dispatchEvent(new Event(type,{bubbles:true}));
+    if(action){
+      $(action).click();
+      if(id==='vCode'&&!result.classList.contains('bad'))feedback(result.textContent+' · '+value);
+      if(id==='dScanCode'&&!result.classList.contains('bad')){
+        const hu=officeNextHUPending(state.activeDistribution);
+        if(hu)feedback('Tienda '+hu.store+' · Piezas completas. Falta validar la HU.');
+      }
+    }else{
+      feedback('Leído · '+value);
+      if(s.prefix)acceptForm(s,id);
+      else{s.hold=true;s.qtyReady=false;}
+    }
+    if(s===session)refresh(s.hold);
+  }
+  // Un código fijo se cuenta una vez. Se libera al salir del encuadre
+  // durante varios cuadros. El tiempo por sí solo nunca repite una etiqueta.
+  function frame(driver,raw,multiple=false){
+    const s=session;
+    if(!s||driver!==device||!driver.ready||document.hidden||s.paused||s.busy)return;
+    if(!$(s.page)?.classList.contains('on'))return close();
+    if(document.activeElement?.matches('input:not([readonly]),textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
+    const now=performance.now(),value=String(raw??'').trim();
+    if(multiple){s.gap=0;if(!s.warning){s.warning='Hay varios códigos a la vista. Enfoca solo uno.';paint();}return;}
+    if(s.warning){s.warning='';paint();}
+    if(!value){
+      if(s.blocked){
+        if(!s.gap){s.gap=now;s.misses=0;}
+        if(++s.misses>=3&&now-s.gap>=320){s.blocked='';s.gap=0;paint();}
+      }
+      return;
+    }
+    s.gap=0;
+    if(s.prefix&&s.plan.id===s.prefix+'Loc'&&value===$(s.prefix+'Code').value)return;
+    if(s.hold||!s.plan.id||value===s.blocked||now-s.at<300||(value===s.last&&now-s.at<1300))return;
+    s.busy=true;s.lastTarget=s.plan.id;s.last=s.blocked=value;s.at=now;
+    try{deliver(s,value);}
+    catch(err){console.error(err);s.paused=true;feedback('Error de lectura. Revisa el último registro antes de reanudar.',true);paint();}
+    finally{s.busy=false;}
+  }
+  function loadLibrary(){
+    if(window.Html5Qrcode)return Promise.resolve();
+    if(loading)return loading;
+    loading=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+      const fail=()=>{script.remove();loading=null;reject(new Error('No se pudo cargar el lector alternativo. Revisa tu conexión.'));};
+      script.onerror=fail;
+      script.onload=()=>window.Html5Qrcode?resolve():fail();
+      document.head.appendChild(script);
+    });
+    return loading;
+  }
+  const release=stream=>stream?.getTracks().forEach(t=>t.stop());
+  async function disposeReader(d){
+    if(!d.reader||d.starting)return;
+    const r=d.reader;d.reader=null;
+    try{await r.stop();}catch(_){}
+    release(d.mount?.querySelector('video')?.srcObject);
+    try{r.clear();}catch(_){}
+    d.mount?.remove();
+  }
+  function unplug(){
+    const d=device;
+    device=null;
+    if(!d)return;
+    d.ready=false;clearTimeout(d.timer);
+    release(d.stream);
+    video.pause();video.srcObject=null;video.hidden=true;
+    if(d.mount){d.mount.hidden=true;release(d.mount.querySelector('video')?.srcObject);disposeReader(d);}
+    fallback.hidden=true;
+  }
+  function close(){
+    if(!session)return;
+    session=null;unplug();lockFields('');
+    panel.hidden=true;document.body.classList.remove('ix-reading');
+    document.querySelectorAll('.ix-camera-next').forEach(f=>f.classList.remove('ix-camera-next'));
+    result.textContent='';status.textContent='';
+  }
+  async function nativeDetector(){
+    try{
+      const api=window.BarcodeDetector;
+      if(typeof api!=='function')return null;
+      const supported=api.getSupportedFormats?await api.getSupportedFormats():formats;
+      const selected=formats.filter(x=>supported.includes(x));
+      if(selected.length)return new api({formats:selected});
+    }catch(_){}
+    return null;
+  }
+  function watchTrack(d,track){
+    track?.addEventListener('ended',()=>{
+      if(d!==device||!session)return;
+      unplug();
+      if(!document.hidden)connect();
+    },{once:true});
+  }
+  async function connect(forceFallback=false){
+    if(!session||device||document.hidden)return;
+    const d=device={ready:false};
+    paint();
+    try{
+      const detector=forceFallback?null:await nativeDetector();
+      if(d!==device)return;
+      if(detector){
+        const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+        if(d!==device){release(stream);return;}
+        d.stream=stream;watchTrack(d,stream.getVideoTracks()[0]);
+        video.hidden=false;video.srcObject=stream;await video.play();
+        if(d!==device)return;
+        d.ready=true;paint();
+        let errors=0;
+        const loop=async()=>{
+          if(d!==device)return;
+          if(!session.paused&&video.readyState>=2){
+            const revision=session.revision;
+            try{
+              const hits=await detector.detect(video);
+              if(device!==d)return;
+              errors=0;
+              if(session.revision===revision)frame(d,hits[0]?.rawValue,hits.length>1);
+            }catch(err){
+              if(device!==d)return;
+              if(++errors>=4){unplug();connect(true);return;}
+            }
+          }
+          if(d===device)d.timer=setTimeout(loop,session.paused?350:130);
+        };
+        loop();
+      }else{
+        await loadLibrary();if(d!==device)return;
+        fallback.hidden=false;
+        d.mount=document.createElement('div');
+        d.mount.id='ixCameraMount'+(++mountNo);fallback.appendChild(d.mount);
+        d.reader=new Html5Qrcode(d.mount.id,{verbose:false});
+        d.starting=true;
+        try{
+          await d.reader.start({facingMode:'environment'},{fps:9,disableFlip:true},
+            value=>frame(d,value),()=>frame(d,''));
+        }finally{
+          d.starting=false;
+          if(d!==device)disposeReader(d);
+        }
+        if(d!==device)return;
+        watchTrack(d,d.mount.querySelector('video')?.srcObject?.getVideoTracks()[0]);
+        d.ready=true;paint();
+      }
+    }catch(err){
+      if(d!==device)return;
+      close();
+      const msg=err?.name==='NotAllowedError'?'Autoriza el permiso de cámara en el navegador.':err?.message||String(err);
+      toast('Cámara no disponible. '+msg,true);
+    }
+  }
+  function open(b){
+    const page=b.closest('.page.on')?.id;
+    if(!page)return;
+    if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+      toast('La cámara requiere HTTPS o localhost. Abre el enlace publicado de Inventix.',true);return;
+    }
+    if(session&&session.page!==page)close();
+    blurInput();
+    if(!session){
+      session={page,request:b.dataset.ixTarget,at:-Infinity,last:'',blocked:'',gap:0,revision:0};
+      $('toast').style.display='none';panel.hidden=false;document.body.classList.add('ix-reading');
+      panel.scrollIntoView({block:'nearest'});
+    }
+    const s=session;
+    s.request=b.dataset.ixTarget;s.paused=false;s.hold=false;s.warning='';s.revision++;
+    selectField(s);
+    refresh(true);connect();
+  }
+  pause.addEventListener('click',()=>{
+    const s=session;if(!s)return;
+    blurInput();
+    if(s.hold&&!s.paused){s.hold=false;s.blocked='';s.qtyReady=false;}
+    else s.paused=!s.paused;
+    s.revision++;refresh();
+  });
+  $('ixScanCancel').addEventListener('click',close);
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.matches('.ix-scan-launch')){open(b);return;}
+    const s=session;if(!s||panel.contains(b)||s.busy)return;
+    if(b.closest('nav')||b.matches('.ixBackVerify,#fixOpen,#dImportBtn,#importVerifyBtn,#dPanicRealBtn,#dDiscardTestBtn,#dResetTestBtn,#nextVerifyOCBtn')||!$(s.page)?.classList.contains('on'))return close();
+    if(s.page==='distribution'||s.page==='verifyOperational')afterControl(b.id);
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!session)return;
+    if(document.hidden)unplug();else connect();
+  });
+  window.addEventListener('pagehide',close);
+  document.addEventListener('keydown',ev=>{
+    if(!session)return;
+    if(ev.key==='Escape'){ev.preventDefault();close();return;}
+    if(ev.key==='Enter'&&ev.target.matches('input[data-ix-lock]'))ev.preventDefault();
+  },true);
+  // Los datos escritos a mano avanzan al terminar el campo, nunca con el primer dígito.
+  const areas={entry:'e',exit:'s',inventory:'p'};
+  const saveButtons={e:'saveEntry',p:'savePhysical',s:'saveExit'};
+  const confirmations={
+    dOfficePreScan:'dOfficePreQty',dLiverpoolPreScan:'dLiverpoolPreBtn',
+    dOfficeDepotHUScan:'dOfficeGateConfirm',dLiverpoolHU:'dLiverpoolCloseBtn',dMasterScan:'dCloseBtn'
+  };
+  function selectField(s){
+    s.prefix=areas[s.page];
+    if(!s.prefix)return;
+    s.formStarted=false;
+    if(s.request.endsWith('Code'))s.skipDesc=false;
+    if(s.locationReady===undefined)s.locationReady=!!$(s.prefix+'Loc').value.trim();
+  }
+  function formStep(s){
+    const a=s.prefix;
+    if(!s.formStarted)return step(s.request,manual[s.request][0],s.request.endsWith('Loc')?'Escanea la ubicación.':'Enfoca un solo código.');
+    if(!$(a+'Code').value.trim())return step(a+'Code',manual[a+'Code'][0],'Enfoca el UPC o SKU.');
+    if(a==='e'&&!$('eDesc').value.trim()&&!s.skipDesc)
+      return wait('Descripción del producto','Toca Descripción para escribirla o continúa si no la necesitas.','eDesc');
+    const q=$(a+'Qty');
+    if(!q.value||Number(q.value)<=0)return wait('Cantidad · '+$(a+'Code').value,'Toca Cantidad. Al terminar pulsa Enter o Siguiente.',q.id);
+    if(!s.locationReady)return step(a+'Loc',manual[a+'Loc'][0],'Escanea la ubicación. Si no aplica, puedes continuar sin ella.');
+    if(a==='e'&&!$('eOC').value.trim())return wait('Folio de entrada','Captura la OC antes de guardar.','eOC');
+    if(a==='s'&&!$('sOV').value.trim())return step('sOV',manual.sOV[0],'Escanea la referencia de salida.');
+    if(!$(a+'User').value.trim()&&!s.skipUser)return wait(a==='s'?'Picker':'Responsable','Indica quién realiza la operación y revisa los datos.',a+'User');
+    return wait('Revisa y confirma','Al guardar, la cámara queda lista para el siguiente producto.',saveButtons[a]);
+  }
+  function acceptForm(s,id){
+    if(id==='sOV'&&!s.formStarted)s.request='sCode';
+    else{
+      s.formStarted=true;
+      if(id.endsWith('Loc'))s.locationReady=true;
+      if(id.endsWith('Code'))s.skipDesc=false;
+    }
+  }
+  function formAdvance(id,explicit=false){
+    const s=session;if(!s)return;
+    if(explicit)blurInput();
+    if(id==='eDesc'&&explicit)s.skipDesc=true;
+    if(s.prefix&&id===s.prefix+'User'&&explicit)s.skipUser=true;
+    if(s.prefix&&id===s.prefix+'Loc'&&explicit)s.locationReady=true;
+    if(id==='dOfficePreQty'&&s.hold){
+      if(!$('dOfficePreQty').value.trim()||!$('dOfficePreQty').checkValidity()){
+        feedback('Indica una cantidad física entera de cero en adelante.',true);showControl(id);return;
+      }
+      s.qtyReady=true;
+    }
+    s.revision++;
+    refresh(true);
+  }
+  function afterControl(id){
+    const s=session;if(!s)return;
+    if(s.page==='distribution'){
+      if(!state.activeDistribution&&s.request!=='dOfficePreScan')return close();
+      if(id==='dCloseBtn'&&!state.activeDistribution)return close();
+      if(['dOfficeGateConfirm','dLiverpoolCloseBtn','dLiverpoolPreBtn','dOfficePreBtn','dOfficePreAcknowledge'].includes(id)){
+        s.hold=false;s.qtyReady=false;blurInput();
+      }
+      if(id==='dOfficePreBtn'&&$('dOfficePreScan').value&&state.activeDistribution&&
+        officePreCounts(state.activeDistribution).has(idText($('dOfficePreScan').value))&&!$('dOfficePreQty').value.trim())s.hold=true;
+    }
+    s.revision++;refresh(true);
+  }
+  // En móvil, cambio de valor y pérdida de foco pueden ocurrir antes del clic.
+  // El toque pertenece al campo que estaba señalado al iniciar el gesto.
+  let pressedControl='';
+  $('ixScanNext').addEventListener('pointerdown',()=>{pressedControl=session?.plan.control||'';});
+  $('ixScanNext').addEventListener('pointercancel',()=>{pressedControl='';});
+  $('ixScanNext').addEventListener('click',ev=>{
+    const s=session;if(!s)return;
+    const id=ev.detail&&pressedControl?pressedControl:s.plan.control;
+    pressedControl='';
+    if(id===s.plan.control)formAdvance(id,true);
+  });
+  document.addEventListener('keydown',ev=>{
+    const s=session;if(!s||ev.key!=='Enter'||ev.isComposing||!ev.target.matches('input'))return;
+    const id=ev.target.id;
+    if(id==='dOfficePreQty'||id==='dLiverpoolPreScan'||id==='dOfficeHUScan'||id==='dScanCode'){
+      queueMicrotask(()=>{if(session===s)afterControl(id==='dOfficePreQty'?'dOfficePreBtn':'');});return;
+    }
+    if(s.prefix||id==='vOC'||id==='vUser'||id==='dEmployeeNo'){
+      ev.preventDefault();formAdvance(id,true);
+    }
+  });
+  document.addEventListener('change',ev=>{
+    const s=session;if(!s||s.busy)return;
+    const id=ev.target.id;
+    if(s.prefix||['vOC','vUser','vTechUPC','dEmployeeNo','dOfficePreQty'].includes(id))formAdvance(id);
+  });
+  document.addEventListener('focusin',ev=>{
+    const s=session;if(!s||!ev.target.matches('input:not([readonly]),textarea,select'))return;
+    s.revision++;
+    s.editing=true;paint();
+  });
+  document.addEventListener('focusout',()=>{
+    if(session?.editing){session.editing=false;paint();}
+  });
+  function retryLocation(){
+    if(session?.prefix!=='s')return;
+    session.formStarted=true;session.locationReady=false;
+    $('sLoc').value='';blurInput();refresh(true);
+  }
+  return {active:()=>!!session,feedback,saved,retryLocation,close};
 })();
 </script>
 
