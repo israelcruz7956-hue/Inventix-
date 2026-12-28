@@ -498,6 +498,9 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
       <button id="dTemplateBtn" class="btn ghost">🧾 Plantilla Excel</button>
       <button id="dExportBtn" class="btn ghost">📤 Exportar Excel por OC</button>
     </div>
+    <button type="button" id="odPdfBtn" class="btn primary">Office Depot · Cargar PDF y cruzar HU</button>
+    <input type="file" id="odPdfFile" accept=".pdf,application/pdf" hidden>
+    <div class="note" role="status" id="odPdfStatus" style="margin-top:7px">HULK · Selecciona la OC del Excel y carga ReporteEtiquetas.</div>
     <div id="ixReleasePanel" hidden style="margin:10px 0;scroll-margin-top:245px">
       <strong id="ixActiveLabel"></strong>
       <button type="button" class="btn secondary" id="ixActiveBackup">Descargar respaldo JSON antes de liberar</button>
@@ -2820,6 +2823,7 @@ function fillDistributionGroup(key){
   if(isOfficeDepotProfile(g.profile)){
     dProfile.value='OFFICE_DEPOT';dStore.value='POR BLOQUES';dMasterExpected.value='';
     populateOfficeDepotMapFromImport(g.oc,g.rows);
+    document.getElementById('odPdfStatus').textContent='OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.';
     const preview=officeDepotExecutionRows(g.rows,g.oc);
     dExpected.value=preview.map(r=>`B${r.block} · TIENDA ${r.store} · SKU SEQ ${r.skuSeq||''} · UPC ${r.code||'PENDIENTE DE MAPEAR'} · ${r.expected}`).join('\n');
     const execBlocks=[...new Set(preview.map(r=>r.block))];
@@ -2997,6 +3001,7 @@ function startDistribution(){
     populateOfficeDepotMapFromImport(selected.oc,selected.rows);
     const unresolvedSeq=[...new Set(selected.rows.map(r=>idText(r.skuSeq||r.sku)).filter(Boolean))].filter(seq=>!selected.rows.some(r=>idText(r.skuSeq||r.sku)===seq&&idText(r.upc||r.code))&&!officeDepotMappedUPC(selected.oc,seq));
     if(unresolvedSeq.length)return toast(`Office Depot: faltan UPC de SKU SEQ ${unresolvedSeq.join(', ')}.`,true);
+    if(!selected.rows.every(r=>idText(r.master))&&!confirm('Faltan HU en esta orden. Para cruzar las etiquetas pulsa Cancelar y usa Cargar PDF y cruzar HU. ¿Continuar con validación visual?'))return;
     const rows=officeDepotExecutionRows(selected.rows,selected.oc);
     state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_DEPOT',oc:idText(selected.oc),store:'POR BLOQUES',masterExpected:'',rows,scans:[],boxClosures:[],blockClosures:[],variants:[],officeGate:null,startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'BOTTOM_UP_BY_BLOCK_STORE_GROUPED',validationMode:'VISUAL_STORE_MASTER_PLUS_UPC_SCAN'};
     save();renderDistribution();toast('Office Depot iniciado · ABAJO→ARRIBA · misma tienda agrupada · cierre de caja y bloque');ixFocusScan('dScanCode',80);return;
@@ -3836,6 +3841,111 @@ document.getElementById('templateVerifyBtn').addEventListener('click',async()=>{
 document.getElementById('templateVerifyTechBtn').addEventListener('click',async()=>{
   await downloadWorkbook('plantilla_verify_tech.xlsx',[{name:'VERIFY_TECH',rows:[['OC','UPC','SERIE','MODELO/DESCRIPCION'],['OV-TECH-001','8800000000001','SN000000000001','TV / MODELO EJEMPLO'],['OV-TECH-001','8800000000001','SN000000000002','TV / MODELO EJEMPLO'],['OV-TECH-001','8800000000001','SN000000000003','TV / MODELO EJEMPLO'],['OV-TECH-001','8800000000002','SN000000000101','SEGUNDO MODELO']],textColumns:['OC','UPC','SERIE'],widths:[20,22,28,36]}]);
 });
+
+// ReporteEtiquetas de Office Depot. Una etiqueta de texto por página.
+// Se verifica el formato antes de vincular por OC y LOC_ID, nunca por posición.
+async function hulkReadDepot(bytes,progress=()=>{}){
+  if(typeof DecompressionStream==='undefined')throw Error('Usa un navegador actualizado o importa el Excel con HU.');
+  const raw=new TextDecoder('latin1').decode(bytes);
+  if(!raw.startsWith('%PDF-')||/\/Encrypt\b/.test(raw))throw Error('Selecciona el PDF original sin contraseña.');
+  const pages=[...raw.matchAll(/\/Contents\s+(\d+)\s+0\s+R\b/g)];
+  if(!pages.length||pages.length!==(raw.match(/\/Type\s*\/Page\b/g)||[]).length)throw Error('Formato no compatible. Usa ReporteEtiquetas con una etiqueta por página.');
+  const streams=new Map();
+  for(const m of raw.matchAll(/\b(\d+)\s+0\s+obj\s*<<([^<>]{1,400})>>\s*stream\r?\n/g)){
+    const len=Number(m[2].match(/\/Length\s+(\d+)\b/)?.[1]);
+    if(!len||!m[2].includes('/FlateDecode'))continue;
+    const start=m.index+m[0].length;
+    streams.set(m[1],bytes.subarray(start,start+len));
+  }
+  const labels=[];
+  for(const page of pages){
+    const chunk=streams.get(page[1]);
+    let content='';
+    if(chunk){
+      const reader=new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+      const dec=new TextDecoder('latin1');
+      while(true){
+        const {done,value}=await reader.read();if(done)break;
+        content+=dec.decode(value);
+        if(content.length>500000){await reader.cancel();throw Error('Página fuera del formato de etiqueta.')}
+      }
+    }
+    const fields=[...content.matchAll(/1 0 0 1 ([\d.]+) ([\d.]+) Tm\s+[^()]{0,100}\(([^()]*)\)\s*Tj/g)];
+    function at(y,re){
+      const hits=fields.filter(f=>Math.abs(Number(f[2])-y)<1&&re.test(f[3].trim()));
+      return hits.length===1?hits[0][3].trim():'';
+    }
+    const oc=at(290,/^\d+$/),ctn=at(276.86,/^\d+$/),qty=Number(at(264.86,/^\d+$/)),store=at(151.25,/^\d+$/),hu=at(108,/^B\d+$/);
+    const boxes=fields.filter(f=>Math.abs(Number(f[2])-198.87)<1);
+    if(!oc||!ctn||!store||!qty||!hu.startsWith('B'+ctn)||boxes.length!==2||boxes.some(f=>f[3].trim()!=='1'))
+      throw Error('Etiqueta no reconocida o varias cajas por tienda. Revisa '+(hu||'el PDF original')+'.');
+    labels.push({oc,store,qty,hu,ctn});
+    if(labels.length%10===0)progress(labels.length,pages.length);
+  }
+  return labels;
+}
+function hulkMatchDepot(rows,oc,labels){
+  const ids=new Map(),codes=new Set(),totals=new Map();
+  const key=v=>String(v??'').trim().replace(/^0+(?=\d)/,'');
+  for(const l of labels){
+    if(l.oc!==String(oc))throw Error('El PDF pertenece a la OC '+l.oc+'. Seleccionaste '+oc+'.');
+    if(ids.has(key(l.store))||codes.has(l.hu))throw Error('Tienda o HU duplicada en el PDF. Revisa tienda '+l.store+'.');
+    ids.set(key(l.store),l);codes.add(l.hu);
+  }
+  const mapped=rows.map(r=>{
+    const k=key(r.store),l=ids.get(k),q=Number(r.qty??r.expected);
+    if(!l)throw Error('Falta la tienda '+r.store+' en el PDF.');
+    if(!Number.isSafeInteger(q)||q<1)throw Error('Cantidad inválida en tienda '+r.store+'.');
+    if(r.master&&String(r.master).trim()!==l.hu)throw Error('Hay otra HU para la tienda '+r.store+'.');
+    totals.set(k,(totals.get(k)||0)+q);
+    return {...r,master:l.hu};
+  });
+  for(const [k,l] of ids){
+    if(!totals.has(k))throw Error('La tienda '+k+' del PDF no figura en la OC.');
+    if(totals.get(k)!==l.qty)throw Error('Tienda '+k+' · Excel '+totals.get(k)+' pzas · PDF '+l.qty+' pzas.');
+  }
+  if(!mapped.length)throw Error('Sin partidas para cruzar.');
+  return mapped;
+}
+(function setupHulkDepot(){
+ const get=id=>document.getElementById(id),btn=get('odPdfBtn'),file=get('odPdfFile'),status=get('odPdfStatus');
+ const group=()=>{const key=get('dImportedGroup').value;return distGroups().find(g=>isOfficeDepotProfile(g.profile)&&(key?g.key===key:g.oc===state.activeDistribution?.oc))};
+ function show(msg,bad=false){status.textContent=msg;status.style.color=bad?'#ffb499':'#a5efd8'}
+ function summary(){
+   const g=group();
+   show(g?'OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.':'Selecciona la OC de Office Depot después de importar el Excel.');
+ }
+ get('dImportedGroup').addEventListener('change',summary);
+ btn.onclick=()=>{if(!group())return show('Selecciona la OC de Office Depot en OC / destino importado.',true);file.click()};
+ file.onchange=async()=>{
+   const f=file.files[0];file.value='';if(!f)return;
+   btn.disabled=true;
+   try{
+     const g=group(),d=state.activeDistribution,imp=state.distributionImport;
+     if(!g)throw Error('Selecciona primero la OC de Office Depot.');
+     if(d&&(!isOfficeDepotProfile(d.profile)||String(d.oc)!==String(g.oc)))throw Error('Hay otra distribución activa. Se conserva sin cambios.');
+     if(d?.boxClosures?.length)throw Error('Ya hay cajas cerradas. No se pueden validar retroactivamente.');
+     if(f.size>20000000)throw Error('PDF demasiado grande. Revisa el archivo.');
+     if(ixCamera?.active())throw Error('Cierra la cámara antes de cruzar.');
+     const before=JSON.stringify(state),stored=localStorage.getItem(STORAGE_KEY);
+     show('HULK · Leyendo etiquetas…');
+     const labels=await hulkReadDepot(new Uint8Array(await f.arrayBuffer()),(n,t)=>show('HULK · '+n+' de '+t+' etiquetas'));
+     if(before!==JSON.stringify(state)||group()?.key!==g.key||localStorage.getItem(STORAGE_KEY)!==stored||ixCamera?.active())throw Error('La sesión cambió. Vuelve a seleccionar el PDF.');
+     const mapped=hulkMatchDepot(g.rows,g.oc,labels);
+     const activeRows=d?hulkMatchDepot(d.rows,g.oc,labels):null;
+     const proof={oc:g.oc,file:f.name,time:nowISO(),stores:labels.length,pieces:g.pieces};
+     const msg='OC '+g.oc+' · '+labels.length+' HU · '+g.pieces+' piezas · Sin diferencias';
+     if(!confirm(msg+'\n¿Vincular las HU y exigir su escaneo al cerrar cada caja?'))return summary();
+     const byRow=new Map(g.rows.map((r,i)=>[r,mapped[i]]));
+     const updated={...imp,rows:imp.rows.map(r=>byRow.get(r)||r),hulkPdf:{...imp.hulkPdf,[g.oc]:proof}};
+     const active=d?{...d,rows:activeRows,hulkPdf:proof}:d;
+     localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,distributionImport:updated,activeDistribution:active}));
+     state.distributionImport=updated;state.activeDistribution=active;
+     show(msg+' · Escaneo de HU obligatorio');renderDistribution();
+   }catch(e){show('HULK · '+e.message,true)}
+   finally{btn.disabled=false}
+ };
+})();
 
 // Inventix LABEL: PDF Janel J-5262 → páginas individuales Zebra, sin subir archivos.
 const labelInput=document.getElementById('labelPdfInput');
