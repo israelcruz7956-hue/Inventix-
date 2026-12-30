@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.11 · Cámara continua · 22 dic 2026</title>
+<title>INVENTIX Core v1.10.13 · Office Depot · Secuencia + HU</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -224,7 +224,7 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
 
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.11 · CÁMARA CONTINUA · 22 DIC 2026 · Operador y trazabilidad</div>
+  <div class="sub">v1.10.13 · OFFICE DEPOT · SECUENCIA + HU · Operador y trazabilidad</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -498,9 +498,6 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
       <button id="dTemplateBtn" class="btn ghost">🧾 Plantilla Excel</button>
       <button id="dExportBtn" class="btn ghost">📤 Exportar Excel por OC</button>
     </div>
-    <button type="button" id="odPdfBtn" class="btn primary">Office Depot · Cargar PDF y cruzar HU</button>
-    <input type="file" id="odPdfFile" accept=".pdf,application/pdf" hidden>
-    <div class="note" role="status" id="odPdfStatus" style="margin-top:7px">HULK · Selecciona la OC del Excel y carga ReporteEtiquetas.</div>
     <div id="ixReleasePanel" hidden style="margin:10px 0;scroll-margin-top:245px">
       <strong id="ixActiveLabel"></strong>
       <button type="button" class="btn secondary" id="ixActiveBackup">Descargar respaldo JSON antes de liberar</button>
@@ -508,7 +505,7 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
       <p class="note" id="ixReleaseWarning"></p>
     </div>
     <input id="dImportFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
-    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU (secuencia) · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
+    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU · SECUENCIA · UPC · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
     <label>OC / destino importado</label>
     <select id="dImportedGroup"><option value="">Sin archivo cargado</option></select>
     <div id="dImportStatus" class="note" style="margin-top:6px"></div>
@@ -564,6 +561,19 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
     <button id="dStartBtn" class="btn primary">▶️ Iniciar validación</button>
   </div>
 
+  <div id="odQuick" style="margin:10px 0;padding:13px;border:1px solid #326799;border-radius:12px;background:#102640">
+    <div style="font-weight:900;color:#ffca61;margin-bottom:9px">OFFICE DEPOT · HULK</div>
+    <input type="file" id="odQuickFile" hidden accept=".xlsx,.xls">
+    <button type="button" class="btn secondary" id="odQuickExcel" style="width:100%">1. Importar Excel de la OC</button>
+    <button type="button" id="odPdfBtn" class="btn primary" style="width:100%;margin-top:8px;white-space:normal">2. Cargar PDF y cruzar HU</button>
+    <input type="file" id="odPdfFile" accept=".pdf,application/pdf" hidden>
+    <div class="note" role="status" id="odPdfStatus" style="margin-top:7px">HULK · Selecciona la OC del Excel y carga ReporteEtiquetas.</div>
+  </div>
+  <div id="odSeqBox" class="card" hidden>
+    <label for="odSeqFile" style="font-size:15px;color:#ffca76">Vincular SECUENCIA · Office Depot</label>
+    <input type="file" id="odSeqFile" accept=".xlsx,.xls">
+    <div id="odSeqMsg" role="status" class="note">Selecciona el Excel de la OC. Se conservan HU, escaneos y cierres.</div>
+  </div>
   <div id="dWork" class="card" style="display:none">
     <h2>Distribución activa</h2>
     <div id="dOfficeHUFeedback" class="ix-hu-feedback" style="display:none" role="alert" aria-live="assertive"></div>
@@ -1981,9 +1991,61 @@ function parseOfficeMaxAOA(aoa,sheetName){
   }
   return rows.length?{profile:'OFFICE_MAX',rows,sheetName}:null;
 }
+function depotWithSequences(current,source,oc){
+  const key=r=>JSON.stringify([idText(r.store),idText(r.sku||r.skuSeq),idText(r.upc||r.code),Number(r.qty??r.expected)]);
+  const group=source.filter(r=>idText(r.oc)===idText(oc));
+  if(!current.length||group.length!==current.length)throw Error('La OC o el número de partidas no coincide.');
+  const matches=new Map(),bySku=new Map(),bySeq=new Map();
+  for(const r of group){
+    if(!officeValidAssignedSeq(r))throw Error('Falta SECUENCIA válida en la fila '+r.sourceRow);
+    const k=key(r),seq=r.assignedSeq,sku=idText(r.sku);
+    if((bySku.has(sku)&&bySku.get(sku)!==seq)||(bySeq.has(seq)&&bySeq.get(seq)!==sku))throw Error('Secuencia ambigua para SKU '+sku);
+    bySku.set(sku,seq);bySeq.set(seq,sku);
+    matches.set(k,(matches.get(k)||0)+1);
+  }
+  for(let n=1;n<=bySku.size;n++)if(!bySeq.has(String(n)))throw Error('OC '+oc+' · Revisa SECUENCIA. Se esperan consecutivos del 1 al '+bySku.size+'.');
+  return current.map(r=>{
+    const k=key(r),sku=idText(r.sku||r.skuSeq);
+    if(!matches.get(k))throw Error('Revisa tienda '+r.store+', SKU '+sku+', UPC y cantidad.');
+    matches.set(k,matches.get(k)-1);
+    return {...r,sku,assignedSeq:bySku.get(sku)};
+  });
+}
+document.getElementById('odSeqFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const msg=document.getElementById('odSeqMsg');
+  try{
+    if(ixCamera?.active())throw Error('Cierra la cámara para vincular la secuencia.');
+    const d=state.activeDistribution,imp=state.distributionImport;
+    const g=distGroups().find(x=>x.key===dImportedGroup.value);
+    const oc=d?.oc||g?.oc;
+    if(!oc||!isOfficeDepotProfile(d?.profile||g?.profile))throw Error('Selecciona la OC de Office Depot.');
+    const before=JSON.stringify(state),stored=localStorage.getItem(STORAGE_KEY);
+    msg.textContent='Verificando tienda, SKU, UPC y cantidad…';
+    const source=await readDistributionDataFile(f,true);
+    if(!isOfficeDepotProfile(source.profile))throw Error('Selecciona el Excel de Office Depot.');
+    const original=imp.rows.filter(r=>idText(r.oc)===idText(oc));
+    const updated=depotWithSequences(original,source.rows,oc);
+    const active=d?depotWithSequences(d.rows,source.rows,oc):null;
+    const map=new Map(original.map((r,i)=>[r,updated[i]]));
+    const summary='OC '+oc+' · '+new Set(updated.map(r=>r.assignedSeq)).size+' secuencias · '+updated.length+' partidas';
+    if(before!==JSON.stringify(state)||stored!==localStorage.getItem(STORAGE_KEY)||ixCamera?.active()||(!d&&g.key!==dImportedGroup.value))throw Error('La sesión cambió. Intenta de nuevo.');
+    if(!confirm(summary+'\n¿Vincular solo la secuencia y conservar el avance?')){msg.textContent='Sin cambios.';return}
+    const proof={time:nowISO(),type:'SECUENCIA_VINCULADA',oc,file:f.name,hash:source.hash};
+    const next={...state,distributionImport:{...imp,rows:imp.rows.map(r=>map.get(r)||r),sequenceSource:proof}};
+    if(d)next.activeDistribution={...d,rows:active,events:[...(d.events||[]),proof]};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+    state=next;
+    msg.textContent=summary+' · Vinculación completa';
+    if(!d)fillDistributionGroup(g.key);
+    renderDistribution();toast('Secuencias vinculadas');
+  }catch(err){msg.textContent=err.message;toast(err.message,true)}
+};
+
 function parseOfficeDepotAOA(aoa,sheetName){
   if(!aoa||aoa.length<2)return null;
   const headers=(aoa[0]||[]).map(normHeader);
+  const iSeq=distributionHeaderIndex(headers,['SECUENCIA','SECUENCIA SKU','SECUENCIA_SKU','CONSECUTIVO']);
   const iOC=distributionHeaderIndex(headers,['ORDER_NO']);
   const iStore=distributionHeaderIndex(headers,['LOC_ID']);
   const iSku=distributionHeaderIndex(headers,['SKU']);
@@ -2003,9 +2065,10 @@ function parseOfficeDepotAOA(aoa,sheetName){
     const q=qty(iQty>=0?line[iQty]:line[iMax]);
     const maxQty=qty(iMax>=0?line[iMax]:q);
     if(!oc||!store||!skuSeq||q<=0)continue;
-    if(!block)block=inferOfficeDepotBlock(store);
-    rows.push({profile:'OFFICE_DEPOT',oc,store,code:upc,upc,sku:skuSeq,skuSeq,desc:'',qty:q,maxQty,master:iHU>=0?idText(line[iHU]):'',block,sourceRow:r+1,sequence:rows.length+1,sheetName});
+    const rowBlock=block||inferOfficeDepotBlock(store);
+    rows.push({profile:'OFFICE_DEPOT',oc,store,code:upc,upc,sku:skuSeq,skuSeq,assignedSeq:iSeq<0?'':idText(line[iSeq]),desc:'',qty:q,maxQty,master:iHU>=0?idText(line[iHU]):'',block:rowBlock,sourceRow:r+1,sequence:rows.length+1,sheetName});
   }
+  if(iSeq>=0)for(const oc of new Set(rows.map(r=>r.oc)))depotWithSequences(rows.filter(r=>r.oc===oc),rows,oc);
   return rows.length?{profile:'OFFICE_DEPOT',rows,sheetName}:null;
 }
 
@@ -2177,7 +2240,7 @@ function genericDistributionScore(headers){
   ];
   return groups.reduce((score,aliases)=>score+(distributionHeaderIndex(headers,aliases)>=0?1:0),0);
 }
-async function readDistributionDataFile(file){
+async function readDistributionDataFile(file,depotOnly=false){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   if(ext==='csv'||ext==='txt'){
     const data=await readDataFile(file);return {...data,profile:'GENERIC',sheetName:'CSV'};
@@ -2186,6 +2249,14 @@ async function readDistributionDataFile(file){
   const hash=await sha256Buffer(buffer);
   if(!window.XLSX)throw new Error('No se cargó el motor Excel. Conecta el teléfono a internet y vuelve a abrir Inventix.');
   const wb=XLSX.read(buffer,{type:'array',cellDates:false});
+  if(depotOnly){
+    for(const sheetName of wb.SheetNames){
+      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true});
+      const office=parseOfficeDepotAOA(aoa,sheetName);
+      if(office)return {...office,hash,kind:'EXCEL'};
+    }
+    throw Error('Selecciona el Excel de Office Depot con ORDER_NO, LOC_ID, SKU, SECUENCIA, UPC y CANT o MAX_CANT.');
+  }
   const liverpool=parseLiverpoolHorizontalWorkbook(wb)||parseLiverpoolWorkbook(wb);
   if(!liverpool && document.getElementById('dProfile')?.value==='LIVERPOOL')throw Error('Liverpool: no se encontró DETALLE DISTRIBUCION con encabezados OC, NUM TIENDA, SKU, UPC, PIEZAS y RFID/HU. No se usó el importador genérico.');
   if(liverpool)return {...liverpool,hash,kind:'EXCEL'};
@@ -2272,13 +2343,14 @@ function parseDistExpected(text){
 function distTotals(d){
   const expected=(d.rows||[]).reduce((a,r)=>a+Number(r.expected||0),0);
   const done=(d.rows||[]).reduce((a,r)=>a+Number(r.done||0),0);
-  const incidents=(d.scans||[]).filter(x=>x.result!=='CORRECTO').length;
+  const incidents=(d.scans||[]).filter(x=>x.result!=='CORRECTO').length+
+    (isOfficeDepotProfile(d.profile)?(d.events||[]).filter(e=>e.type==='HU_INCORRECTA').length:0);
   return {expected,done,pending:Math.max(expected-done,0),incidents};
 }
 // SECUENCIA es un dato asignado por la operación, independiente de SKU y posición de tienda.
 function officeValidAssignedSeq(r){
   const seq=idText(r?.assignedSeq||'');
-  return /^[1-9]\d*$/.test(seq)&&seq!==idText(r?.sku||'');
+  return /^[1-9]\d*$/.test(seq)&&seq!==idText(r?.sku||'')&&seq!==idText(r?.upc||r?.code||'');
 }
 function officeMaxExecutionRows(rows){
   const prepared=(rows||[]).map(r=>({
@@ -2509,7 +2581,7 @@ function officeDepotExecutionRows(rows,oc){
     return {
       block:Number(r.block||inferOfficeDepotBlock(r.store)),
       store:idText(r.store),code:resolvedUpc,upc:resolvedUpc,
-      skuSeq:idText(r.skuSeq||r.sku),master:idText(r.master),desc:r.desc||'',
+      sku:idText(r.sku||r.skuSeq),assignedSeq:idText(r.assignedSeq),skuSeq:idText(r.skuSeq||r.sku),master:idText(r.master),desc:r.desc||'',
       expected:Number(r.qty||0),done:0,excess:0,
       sourceRow:Number(r.sourceRow||0),maxQty:Number(r.maxQty||r.qty||0)
     };
@@ -2578,14 +2650,14 @@ function renderOfficeDepotMapPanel(){
   const wrap=document.getElementById('odMapFields');
   if(wrap){
     wrap.innerHTML=seqs.length?seqs.map(seq=>`
-      <label>SKU SEQ ${escapeHtml(seq)} → UPC</label>
+      <label>SKU ${escapeHtml(seq)} → UPC</label>
       <input class="od-upc-map" data-seq="${escapeHtml(seq)}" inputmode="numeric" value="${escapeHtml(idText(map?.[seq]||''))}" placeholder="UPC real del artículo ${escapeHtml(seq)}">
     `).join(''):'<div class="note" style="margin-top:8px">Carga una OC Office Depot para detectar sus secuencias.</div>';
   }
   const missing=seqs.filter(seq=>!idText(map?.[seq]||'')&&!distRows().some(r=>idText(r.oc)===oc&&idText(r.skuSeq||r.sku)===seq&&idText(r.upc||r.code)));
   if(odMapStatus){
     odMapStatus.textContent=!oc?'Selecciona una OC Office Depot.'
-      :missing.length?`Pendientes de UPC para SKU SEQ: ${missing.join(', ')}. Puedes preparar el tendido; solo se exige el UPC al iniciar Verify.`
+      :missing.length?`Pendientes de UPC para SKU: ${missing.join(', ')}. Puedes preparar el tendido; solo se exige el UPC al iniciar Verify.`
       :`Catálogo UPC completo · ${seqs.length} secuencias detectadas.`;
   }
 }
@@ -2629,7 +2701,10 @@ function officeDepotAllBlocksClosed(d){
 }
 function finalizeOfficeDepotDistribution(d){
   const t=distTotals(d);
-  d.masterScanned='';d.masterValidation='VISUAL TIENDA + CANTIDAD';
+  d.masterScanned='';
+  const verified=d.boxClosures.filter(c=>c.master&&c.status==='OK'&&d.events?.some(e=>e.type==='HU_CORRECTA'&&e.store===c.store&&e.code===c.master)).length;
+  d.masterValidation=verified===d.boxClosures.length?'HU ESCANEADA + UPC + CANTIDAD':verified?'MIXTA · REVISAR CAJAS SIN HU':'VISUAL TIENDA + CANTIDAD';
+  d.validationMode=d.masterValidation;
   d.closedAt=nowISO();d.status='CERRADA';d.totalPieces=t.expected;d.incidents=t.incidents;
   state.distributions=state.distributions||[];
   state.distributions.unshift(JSON.parse(JSON.stringify(d)));
@@ -2664,14 +2739,14 @@ function confirmOfficeDepotGate(){
     return;
   }
   if(g.type==='BLOCK'){
+    if(distTotals(d).pending===0&&!canGenerateDistributionExcel()){save();renderDistribution();return;}
     d.blockClosures=d.blockClosures||[];
     if(!officeDepotBlockClosed(d,g.block)){
       d.blockClosures.push({time:nowISO(),block:g.block,expectedQty:g.expectedQty,stores:g.stores,status:'OK',validation:'TARIMA / BLOQUE CERRADO',...employee});
     }
     setOfficeDepotGate(d,null);
     if(officeDepotAllBlocksClosed(d)&&distTotals(d).pending===0){
-      if(!canGenerateDistributionExcel())return;
-    finalizeOfficeDepotDistribution(d);return;
+      finalizeOfficeDepotDistribution(d);return;
     }
     save();renderDistribution();toast(`BLOQUE ${g.block} / TARIMA cerrada · siguiente bloque liberado`);
     ixFocusScan('dScanCode',80);
@@ -2710,7 +2785,7 @@ function renderOfficeDepotGate(){
       <div><b>${g.expectedQty} piezas</b> · ${g.parts} partida${g.parts===1?'':'s'} completas</div>
       <div class="note" style="margin-top:8px">Antes de liberar: compara visualmente la etiqueta máster. Debe corresponder a <b>TIENDA ${escapeHtml(g.store)}</b> y <b>${g.expectedQty} piezas</b>. Cierra, pega máster y pasa a la tarima del BLOQUE ${g.block}.</div>`;
     const expectedHU=officeHUForStore(d,g.store,g.block);
-    if(expectedHU&&body)body.innerHTML+=`<div class="ix-hu-required"><b>🔐 ESCANEA HU PARA CERRAR</b><div class="ix-hu-small">HU prevista: ${escapeHtml(expectedHU)}</div><input id="dOfficeDepotHUScan" inputmode="numeric" autocomplete="off" placeholder="Escanea HU de la etiqueta física"><button type="button" class="btn secondary ix-scan-launch" data-ix-target="dOfficeDepotHUScan" data-ix-auto="false">📷 Cámara · HU de tienda</button></div>`;
+    if(expectedHU&&body)body.innerHTML+=`<div class="ix-hu-required"><b>🔐 ESCANEA HU PARA CERRAR</b><div class="ix-hu-small">HU prevista: ${escapeHtml(expectedHU)}</div><input id="dOfficeDepotHUScan" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Escanea HU de la etiqueta física"><button type="button" class="btn secondary ix-scan-launch" data-ix-target="dOfficeDepotHUScan" data-ix-auto="false">📷 Cámara · HU de tienda</button></div>`;
     if(confirmBtn)confirmBtn.textContent=expectedHU?`🔒 Validar HU y cerrar tienda ${g.store}`:`✅ Máster OK · cerrar tienda ${g.store}`;
   }else{
     if(title)title.textContent='🟠 CERRAR BLOQUE / TARIMA';
@@ -2825,7 +2900,7 @@ function fillDistributionGroup(key){
     populateOfficeDepotMapFromImport(g.oc,g.rows);
     document.getElementById('odPdfStatus').textContent='OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.';
     const preview=officeDepotExecutionRows(g.rows,g.oc);
-    dExpected.value=preview.map(r=>`B${r.block} · TIENDA ${r.store} · SKU SEQ ${r.skuSeq||''} · UPC ${r.code||'PENDIENTE DE MAPEAR'} · ${r.expected}`).join('\n');
+    dExpected.value=preview.map(r=>`B${r.block} · TIENDA ${r.store} · SECUENCIA ${r.assignedSeq||'—'} · UPC ${r.code||'PENDIENTE DE MAPEAR'} · ${r.expected}`).join('\n');
     const execBlocks=[...new Set(preview.map(r=>r.block))];
     dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'} · hoja ${state.distributionImport.sheetName||''} · OC ${g.oc} · ${g.storeCount} tiendas · ${g.pieces} piezas · EJECUCIÓN abajo→arriba: bloques ${execBlocks.join(' → ')}`;
   }else if(isLiverpoolProfile(g.profile)){
@@ -2848,14 +2923,14 @@ function updateDistributionProfileUI(){
   const profile=distributionProfile();
   const office=isOfficeDepotProfile(profile),officeMax=isOfficeMaxProfile(profile),liverpool=isLiverpoolProfile(profile),guided=office||officeMax||liverpool;
   if(dProfileNote)dProfileNote.textContent=office
-    ? 'Office Depot: ejecución obligatoria de abajo hacia arriba. Las partidas de la misma tienda se agrupan en una sola sesión; SKU es secuencia dinámica (1,2,3…); el producto se valida por UPC. Al completar la tienda, Verify obliga a CERRAR CAJA y validar visualmente Máster = Tienda + Cantidad. Al terminar el bloque, obliga a CERRAR TARIMA antes de liberar el siguiente.'
+    ? 'Office Depot: ejecución obligatoria de abajo hacia arriba. Las partidas de la misma tienda se agrupan en una sola sesión; SECUENCIA indica la posición del artículo (1, 2, 3…); el producto se valida por UPC. Al completar la tienda, Verify obliga a CERRAR CAJA y validar visualmente Máster = Tienda + Cantidad. Al terminar el bloque, obliga a CERRAR TARIMA antes de liberar el siguiente.'
     : officeMax
       ? 'Office Max: el archivo ya contiene PALLET, tienda, SKU secuencia, UPC y cantidad. Verify muestra el SKU SEQ grande, valida UPC/cantidad y al completar una tienda brinca automáticamente a la siguiente del archivo.'
       : 'Genérico: valida UPC/SKU contra OC/destino y cierra con Etiqueta Master cuando aplica.';
   if(liverpool&&dProfileNote)dProfileNote.textContent='Liverpool: 5 UPC prevalidables, HU por determinante, 5 posiciones en orden oficial y cierre obligatorio de tienda.';
   if(dMasterPrepareWrap)dMasterPrepareWrap.style.display=guided?'none':'';
   if(dMasterCloseWrap)dMasterCloseWrap.style.display=guided?'none':'';
-  if(dScanLabel)dScanLabel.textContent=guided?'Escaneo UPC del producto (sigue tienda y SKU SEQ mostrados)':'Escaneo UPC / SKU';
+  if(dScanLabel)dScanLabel.textContent=guided?'Escaneo UPC del producto (sigue tienda y secuencia mostradas)':'Escaneo UPC / SKU';
   if(dScanCode)dScanCode.placeholder=guided?'Escanea UPC del producto':'Escanea o captura código';
   if(dScanBtn)dScanBtn.textContent=guided?'✅ Validar UPC':'✅ Confirmar artículo';
   if(dCloseBtn)dCloseBtn.textContent=office?'🔒 Cierre final (solo contingencia)':officeMax?'🔒 Cerrar distribución':'🔒 Cerrar y validar Master';
@@ -2882,10 +2957,23 @@ function restoreDistributionUI(){
     }else dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'}: ${distRows().length} renglones · ${groups.length} OC/Master · ${distRows().reduce((a,r)=>a+Number(r.qty||0),0)} piezas`;
   }
   if(dProfile){dProfile.value=state.distributionImport?.profile||'AUTO';}
+  if(isOfficeDepotProfile(state.distributionImport?.profile)){
+    const chosen=state.activeDistribution?groups.find(g=>String(g.oc)===String(state.activeDistribution.oc)):groups.length===1?groups[0]:null;
+    if(chosen){
+      dImportedGroup.value=chosen.key;
+      if(!state.activeDistribution)fillDistributionGroup(chosen.key);
+      else document.getElementById('odPdfStatus').textContent='OC activa '+chosen.oc+' · '+chosen.storeCount+' tiendas';
+    }else document.getElementById('odPdfStatus').textContent='Selecciona la OC en Configuración y carga su PDF.';
+  }
   updateDistributionProfileUI();renderOfficeDepotMapPanel();renderDistributionUPCPreview();renderLiverpoolStartType();renderDistribution();renderDistributionHistory();
 }
-async function importDistributionFile(file){
-  const data=await readDistributionDataFile(file);
+document.getElementById('odQuickFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{await importDistributionFile(file,true)}
+  catch(err){document.getElementById('odPdfStatus').textContent=err.message;toast(err.message,true)}
+};
+async function importDistributionFile(file,depotOnly=false){
+  const data=await readDistributionDataFile(file,depotOnly);
   const duplicate=importedFileMatch(data.hash,'DISTRIBUTION');
   const hasDistributionLoaded=(state.distributionImport?.rows||[]).length>0 || !!state.activeDistribution;
   if(state.activeDistribution)throw Error('Hay una distribución activa. No se puede reemplazar el archivo: cierra o respalda y continúa la sesión.');
@@ -2998,11 +3086,18 @@ function startDistribution(){
   if(isOfficeDepotProfile(profile)){
     const selected=distGroups().find(g=>g.key===dImportedGroup.value) || distGroups().find(g=>isOfficeDepotProfile(g.profile)&&idText(g.oc)===idText(dOC.value));
     if(!selected)return toast('Office Depot requiere seleccionar la OC importada',true);
+    if(selected.rows.some(r=>!officeValidAssignedSeq(r)))return toast('Vincula la columna SECUENCIA de la OC antes de iniciar.',true);
     populateOfficeDepotMapFromImport(selected.oc,selected.rows);
     const unresolvedSeq=[...new Set(selected.rows.map(r=>idText(r.skuSeq||r.sku)).filter(Boolean))].filter(seq=>!selected.rows.some(r=>idText(r.skuSeq||r.sku)===seq&&idText(r.upc||r.code))&&!officeDepotMappedUPC(selected.oc,seq));
-    if(unresolvedSeq.length)return toast(`Office Depot: faltan UPC de SKU SEQ ${unresolvedSeq.join(', ')}.`,true);
+    if(unresolvedSeq.length)return toast(`Office Depot: faltan UPC de SKU ${unresolvedSeq.join(', ')}.`,true);
     if(!selected.rows.every(r=>idText(r.master))&&!confirm('Faltan HU en esta orden. Para cruzar las etiquetas pulsa Cancelar y usa Cargar PDF y cruzar HU. ¿Continuar con validación visual?'))return;
     const rows=officeDepotExecutionRows(selected.rows,selected.oc);
+    const owners=new Map(),byStore=new Map();
+    for(const r of rows){
+      if(!r.master)continue;
+      if((owners.has(r.master)&&owners.get(r.master)!==r.store)||(byStore.has(r.store)&&byStore.get(r.store)!==r.master))return toast('HU en conflicto. Revisa tienda '+r.store,true);
+      owners.set(r.master,r.store);byStore.set(r.store,r.master);
+    }
     state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_DEPOT',oc:idText(selected.oc),store:'POR BLOQUES',masterExpected:'',rows,scans:[],boxClosures:[],blockClosures:[],variants:[],officeGate:null,startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'BOTTOM_UP_BY_BLOCK_STORE_GROUPED',validationMode:'VISUAL_STORE_MASTER_PLUS_UPC_SCAN'};
     save();renderDistribution();toast('Office Depot iniciado · ABAJO→ARRIBA · misma tienda agrupada · cierre de caja y bloque');ixFocusScan('dScanCode',80);return;
   }
@@ -3040,6 +3135,7 @@ function confirmOfficeDepotUPC(input){
   const next=nextOfficeDepotRow(d);
   if(!next)return toast('La distribución ya no tiene piezas pendientes',true);
   const expected=next.row;
+  if(!officeValidAssignedSeq(expected))return toast('Vincula SECUENCIA antes de escanear.',true);
   const beforeDone=Number(expected.done||0);
   let result='CORRECTO',message='';
   if(upc===idText(expected.code)){
@@ -3053,29 +3149,29 @@ function confirmOfficeDepotUPC(input){
         const upcoming=nextOfficeDepotRow(d);
         const nr=upcoming?.row;
         if(nr&&Number(nr.block)===Number(expected.block)&&idText(nr.store)===idText(expected.store)){
-          message=`PARTIDA COMPLETA · MISMA TIENDA ${expected.store} · sigue SKU SEQ ${nr.skuSeq} · ${nr.expected} pza${nr.expected===1?'':'s'}`;
+          message=`PARTIDA COMPLETA · MISMA TIENDA ${expected.store} · sigue SECUENCIA ${nr.assignedSeq} · ${nr.expected} pza${nr.expected===1?'':'s'}`;
         }else message=`PARTIDA COMPLETA · TIENDA ${expected.store}`;
       }
     }else{
-      message=`CORRECTO · B${expected.block} · TIENDA ${expected.store} · SKU SEQ ${expected.skuSeq||''} · ${expected.done}/${expected.expected}`;
+      message=`CORRECTO · B${expected.block} · TIENDA ${expected.store} · SECUENCIA ${expected.assignedSeq||''} · ${expected.done}/${expected.expected}`;
     }
   }else{
     const completed=(d.rows||[]).find(r=>idText(r.code)===upc&&Number(r.done||0)>=Number(r.expected||0));
     const other=(d.rows||[]).find(r=>idText(r.code)===upc&&Number(r.done||0)<Number(r.expected||0));
     if(completed){
-      result='REVISA';message=`REVISA · posible 2° escaneo · UPC ${upc} ya quedó completo en B${completed.block} · TIENDA ${completed.store} · SKU ${completed.skuSeq||''}. Esperado ahora: B${expected.block} · TIENDA ${expected.store} · SKU ${expected.skuSeq||''}`;
+      result='REVISA';message=`REVISA · posible 2° escaneo · UPC ${upc} ya quedó completo en B${completed.block} · TIENDA ${completed.store} · SECUENCIA ${completed.assignedSeq||''}. Esperado ahora: B${expected.block} · TIENDA ${expected.store} · SECUENCIA ${expected.assignedSeq||''}`;
     }else if(other){
       const sameStore=Number(other.block)===Number(expected.block)&&idText(other.store)===idText(expected.store);
       result='FUERA DE SECUENCIA';
       message=sameStore
-        ?`FUERA DE SECUENCIA · MISMA TIENDA ${expected.store}, pero corresponde a otra partida SKU ${other.skuSeq||''}. Esperado ahora: SKU ${expected.skuSeq||''} · UPC ${expected.code}`
-        :`FUERA DE SECUENCIA · UPC ${upc} corresponde a B${other.block} · TIENDA ${other.store} · SKU ${other.skuSeq||''}. Esperado: B${expected.block} · TIENDA ${expected.store} · SKU ${expected.skuSeq||''}`;
+        ?`FUERA DE SECUENCIA · MISMA TIENDA ${expected.store}, pero corresponde a otra partida SECUENCIA ${other.assignedSeq||''}. Esperado ahora: SECUENCIA ${expected.assignedSeq||''} · UPC ${expected.code}`
+        :`FUERA DE SECUENCIA · UPC ${upc} corresponde a B${other.block} · TIENDA ${other.store} · SECUENCIA ${other.assignedSeq||''}. Esperado: B${expected.block} · TIENDA ${expected.store} · SECUENCIA ${expected.assignedSeq||''}`;
     }else{
-      result='UPC NO SOLICITADO';message=`UPC NO SOLICITADO · ${upc} no pertenece a la OC ${d.oc}. Esperado: B${expected.block} · TIENDA ${expected.store} · SKU ${expected.skuSeq||''}`;
+      result='UPC NO SOLICITADO';message=`UPC NO SOLICITADO · ${upc} no pertenece a la OC ${d.oc}. Esperado: B${expected.block} · TIENDA ${expected.store} · SECUENCIA ${expected.assignedSeq||''}`;
     }
   }
   d.scans=d.scans||[];
-  d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_DEPOT',oc:d.oc,block:expected.block,store:expected.store,expectedStore:expected.store,skuSeq:expected.skuSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
+  d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_DEPOT',oc:d.oc,block:expected.block,store:expected.store,expectedStore:expected.store,sku:expected.sku,assignedSeq:expected.assignedSeq,skuSeq:expected.assignedSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
   dScanCode.value='';
   if(result==='CORRECTO'&&officeDepotStoreComplete(d,expected.store,expected.block)&&!officeDepotStoreClosed(d,expected.block,expected.store)){
     triggerOfficeDepotBoxGate(d,expected.block,expected.store);
@@ -3348,15 +3444,22 @@ function renderOfficeUnifiedScreen(d,detailsHtml){
     const r=next.row;
     const st=depot?officeDepotStoreTotals(d,r.block,r.store):officeMaxStoreTotals(d,r.store);
     const part=depot?officeDepotPartInfo(d,r):officeMaxPartInfo(d,r);
-    const seq=esc(depot?(r.skuSeq||r.sku||'—'):(officeValidAssignedSeq(r)?r.assignedSeq:'⚠️'));
-    const missingOfficial=!depot&&!officeValidAssignedSeq(r);
+    const seq=esc(officeValidAssignedSeq(r)?r.assignedSeq:'—');
+    const missingOfficial=!officeValidAssignedSeq(r);
+    const summary=depot?officeDepotStoreRows(d,r.block,r.store).map(line=>{
+      const done=line.done===line.expected;
+      const active=line===r;
+      const color=active?'#ffca61':done?'#89e8bf':'#deebfa';
+      return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #36526c;color:'+color+'"><b>'+(active?'▶ ':done?'✓ ':'')+'Sec. '+esc(officeValidAssignedSeq(line)?line.assignedSeq:'—')+'</b><span>'+Number(line.done)+' / '+Number(line.expected)+' pzas</span></div>';
+    }).join(''):'';
     const remaining=Math.max(0,Number(r.expected||0)-Number(r.done||0));
     main=`<div class="ix-unified-head">${title} · OC ${esc(d.oc)} · ${depot?'BLOQUE '+esc(r.block):'PALLET '+esc(r.pallet||'—')}</div>
       <div class="ix-unified-store">TIENDA ${esc(r.store)}</div>
       <div class="ix-unified-head">POSICIÓN ${part.part}/${part.parts} · progreso tienda ${st.done}/${st.expected}</div>
       <div class="ix-unified-numbers"><div class="ix-unified-num"><small>SECUENCIA</small><strong>${seq}</strong></div><div class="ix-unified-num"><small>PIEZAS PENDIENTES</small><strong class="ix-quantity">${remaining}</strong></div></div>
-      ${missingOfficial?'<div class="ix-unified-alert" style="background:#7f1d1d;color:white">⛔ SECUENCIA OFICIAL NO DISPONIBLE · Vincula o vuelve a importar la OC con columna SECUENCIA antes de validar. No se usará SKU.</div>':''}
-      <div class="ix-unified-upc">UPC esperado: <b>${esc(r.code||r.upc||'—')}</b> · ${Number(r.done||0)}/${Number(r.expected||0)} validadas</div><div class="ix-unified-head">SKU de referencia: ${esc(r.sku||'—')}</div>`;
+      ${missingOfficial?'<div class="ix-unified-alert" style="background:#7f1d1d;color:white">⛔ SECUENCIA OFICIAL NO DISPONIBLE · Vincula el Excel de la OC con columna SECUENCIA antes de validar.</div>':''}
+      <div class="ix-unified-upc">UPC esperado: <b>${esc(r.code||r.upc||'—')}</b> · ${Number(r.done||0)}/${Number(r.expected||0)} validadas</div><div class="ix-unified-head">SKU de referencia: ${esc(r.sku||'—')}</div>
+      ${depot?'<div style="margin-top:7px;text-align:left;font-size:15px">Esta tienda · verificadas / solicitadas'+summary+'</div>':''}`;
   } else {
     main=`<div class="ix-unified-head">${title} · OC ${esc(d.oc)}</div><div class="ix-unified-store">✓ PIEZAS COMPLETAS</div><div class="ix-unified-done">Revisa los cierres requeridos por el perfil antes de finalizar la distribución.</div>`;
   }
@@ -3388,6 +3491,12 @@ document.getElementById('ixRelease').onclick=()=>{
   showReleasePanel();
 };
 function renderDistribution(){
+  const odActive=state.activeDistribution;
+  document.getElementById('odQuick').hidden=!!odActive&&(!isOfficeDepotProfile(odActive.profile)||odActive.boxClosures?.length>0||odActive.rows?.every(r=>r.master));
+  document.getElementById('odQuickExcel').hidden=!!odActive;
+  const seqBox=document.getElementById('odSeqBox');
+  const seqProfile=state.activeDistribution||state.distributionImport;
+  seqBox.hidden=!isOfficeDepotProfile(seqProfile?.profile)||!(seqProfile.rows||[]).some(r=>!officeValidAssignedSeq(r));
   showReleasePanel();
   const d=state.activeDistribution;
   if(d&&isOfficeMaxProfile(d.profile))officeRestoreHUFromImported(d);
@@ -3448,7 +3557,7 @@ function renderDistribution(){
         dOfficeNext.innerHTML=`<b style="color:${same?'#8fe0ad':'#F5A623'}">${same?'MISMA TIENDA · SIGUIENTE PARTIDA':'SIGUIENTE TIENDA / CAJA'}</b><br>
           <span style="font-size:30px;font-weight:900">TIENDA ${escapeHtml(next.row.store)}</span><br>
           <span style="font-size:32px;font-weight:900;color:#F5A623">${Number(next.row.expected||0)-Number(next.row.done||0)} PIEZAS</span><br>
-          <span style="font-size:25px;font-weight:900">PARTIDA ${escapeHtml(next.row.skuSeq||'')} · SECUENCIA ${pi.part}/${pi.parts}</span><br>
+          <span style="font-size:25px;font-weight:900">SECUENCIA ${escapeHtml(next.row.assignedSeq||'—')} · PARTIDA ${pi.part}/${pi.parts}</span><br>
           BLOQUE ${next.row.block}<br>
           UPC esperado ${escapeHtml(next.row.code)} · tienda acumulada ${st.done}/${st.expected}<br>
           <span class="note">Revisa tienda en la etiqueta. Verify valida el artículo por UPC; al completar todas las partidas pedirá CERRAR CAJA.</span>`;
@@ -3607,6 +3716,23 @@ async function exportDistributionExcel(selectedDistribution=null){
 
   if(base.length===1&&all.length===0)return toast('No hay datos de Distribution para exportar',true);
 
+  if(isOfficeDepotProfile(dSelected.profile)){
+    base[0][4]='SECUENCIA';base[0].push('SKU','HU');
+    resumenMc[1][3]='SECUENCIA';resumenMc[1][9]='SKU';resumenMc[1][10]='HU';
+    dSelected.rows.forEach((r,i)=>{
+      const seq=r.assignedSeq||'', sku=r.sku||r.skuSeq||'',hu=r.master||'';
+      base[i+1][4]=seq;base[i+1].push(sku,hu);
+      resumenMc[i+2][3]=seq;resumenMc[i+2][9]=sku;resumenMc[i+2][10]=hu;
+    });
+    execution[0][5]='SECUENCIA';
+    let j=0;
+    for(const line of execution.slice(1)){
+      if(line[1]==='ESCANEO'){
+        const scan=dSelected.scans[j++];
+        line[5]=scan?.assignedSeq||dSelected.rows[scan?.rowIndex]?.assignedSeq||'';
+      }
+    }
+  }
   // Orden cronológico de la evidencia.
   execution.splice(1, execution.length-1, ...execution.slice(1).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
 
@@ -3625,7 +3751,7 @@ async function exportDistributionExcel(selectedDistribution=null){
   const safeOC=String(dSelected.oc||'SIN_OC').replace(/[^A-Za-z0-9_-]/g,'_');
   const safeProfile=String(dSelected.profile||'GENERIC').replace(/[^A-Za-z0-9_-]/g,'_');
   await downloadWorkbook('INVENTIX_'+safeProfile+'_OC_'+safeOC+'_'+dateTag()+'.xlsx',[
-    {name:'BASE',rows:base,textColumns:['FOLIO_PEDIDO','TIENDA_DESTINO','SKU_SECUENCIA','UPC'],widths:[20,18,10,18,15,24,34,18,16]},
+    {name:'BASE',rows:base,textColumns:['FOLIO_PEDIDO','TIENDA_DESTINO','SKU_SECUENCIA','UPC','SKU','HU'],widths:[20,18,10,18,15,24,34,18,16,18,22]},
     {name:'ESCANEO_EJECUCION',rows:execution,textColumns:['FOLIO_PEDIDO','TIENDA','SKU_SECUENCIA','UPC_LEIDO','UPC_ESPERADO'],widths:[22,18,18,10,16,15,24,24,12,12,20,58,18]},
     {name:'RESUMEN_MC',rows:resumenMc,textColumns:['FOLIO_PEDIDO','TIENDA','SKU_SECUENCIA','UPC'],widths:[18,12,16,15,24,16,16,14,18,28,18]}
   ]);
@@ -3916,7 +4042,11 @@ function hulkMatchDepot(rows,oc,labels){
    show(g?'OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.':'Selecciona la OC de Office Depot después de importar el Excel.');
  }
  get('dImportedGroup').addEventListener('change',summary);
- btn.onclick=()=>{if(!group())return show('Selecciona la OC de Office Depot en OC / destino importado.',true);file.click()};
+ btn.onclick=()=>{if(!group()){
+     const setup=get('dImportBtn').closest('details');if(setup)setup.open=true;
+     show('Importa el Excel de Office Depot y selecciona la OC en Configuración.',true);
+     get('dImportedGroup').focus();return;
+   }file.click()};
  file.onchange=async()=>{
    const f=file.files[0];file.value='';if(!f)return;
    btn.disabled=true;
@@ -4109,8 +4239,9 @@ ixCamera=(()=>{
     if(max||depot||liv){
       const r=max?nextOfficeMaxRow(d)?.row:depot?nextOfficeDepotRow(d)?.row:liverpoolNext(d);
       if(!r)return wait('Piezas completas','Revisa el cierre final de la distribución.','dCloseBtn');
+      if(depot&&!officeValidAssignedSeq(r))return wait('Falta SECUENCIA','Vincula el Excel de Office Depot.','odSeqFile');
       if(max&&!officeValidAssignedSeq(r))return wait('Falta la secuencia oficial','Vincula el archivo de la OC.','dHUAttachPanel');
-      return step('dScanCode','Tienda '+r.store+' · Sec. '+(r.assignedSeq||r.skuSeq||'—')+' · Faltan '+(r.expected-r.done),'UPC '+(r.upc||r.code));
+      return step('dScanCode','Tienda '+r.store+' · Sec. '+(r.assignedSeq||(liv?r.skuSeq:'')||'—')+' · Faltan '+(r.expected-r.done),'UPC '+(r.upc||r.code));
     }
     const t=distTotals(d);
     return !t.pending||request==='dMasterScan'?step('dMasterScan','Etiqueta máster','Escanea la etiqueta de cierre.'):
@@ -4551,7 +4682,15 @@ window.addEventListener('DOMContentLoaded',()=>{
    section.insertBefore(setup,cards[0]);setup.appendChild(cards[0]);
    if(cards[1]){const prep=make('▶️ Preparar / iniciar otra distribución',false);section.insertBefore(prep,cards[1]);prep.appendChild(cards[1]);}
  }
- section.insertBefore(work,section.firstElementChild);
+ section.insertBefore(work,section.firstElementChild);section.insertBefore(document.getElementById('odSeqBox'),work);
+ const quick=document.getElementById('odQuick');
+ section.insertBefore(quick,section.firstElementChild);
+ document.getElementById('odQuickExcel').onclick=()=>{
+   const config=document.getElementById('dImportBtn').closest('details');
+   if(config)config.open=true;
+   if(state.activeDistribution)return showActiveOptions();
+   document.getElementById('odQuickFile').click();
+ };
  const rows=document.getElementById('dRows'),undo=document.getElementById('dUndoBtn');
  if(rows&&undo){const hist=make('📋 Ver partidas pendientes / deshacer lectura',false);rows.parentNode.insertBefore(hist,undo);hist.appendChild(undo);hist.appendChild(rows);}
  const summary=document.createElement('div');summary.className='note';summary.textContent='Pantalla operativa: secuencia y piezas arriba; escáner fijo abajo. Configuración y herramientas permanecen plegadas.';
