@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<title>INVENTIX Core v1.10.13 · Office Depot · Secuencia + HU</title>
+<title>INVENTIX Core v1.10.15 · OfficeMax y Office Depot · PDF + HU</title>
 <style>
 :root{
   --navy:#0F2747;--navy2:#08192f;--blue:#1E4DBC;--orange:#F5A623;
@@ -224,7 +224,7 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
 
 <header>
   <div class="brand">INVENTI<span>X</span> CORE</div>
-  <div class="sub">v1.10.13 · OFFICE DEPOT · SECUENCIA + HU · Operador y trazabilidad</div>
+  <div class="sub">v1.10.15 · OFFICEMAX + OFFICE DEPOT · PDF + HU · Operador y trazabilidad</div>
   <div id="environmentBanner" style="margin-top:10px;padding:10px;border:2px solid #059669;border-radius:12px;font-weight:900" aria-live="polite">🛡️ OPERACIÓN REAL</div>
   <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
     <button type="button" id="switchEnvironment" style="padding:11px 14px;border:2px solid #f59e0b;border-radius:10px;background:#122a4b;color:white;font-weight:800;cursor:pointer">🧪 Entrar a ambiente de prueba</button>
@@ -489,7 +489,7 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
       <option value="AUTO">Auto detectar</option>
       <option value="GENERIC">Genérico / Master</option>
       <option value="OFFICE_DEPOT">Office Depot · abajo→arriba + cierre caja/bloque</option>
-      <option value="OFFICE_MAX">Office Max · SKU secuencia + salto automático de tienda</option>
+      <option value="OFFICE_MAX">OfficeMax · PALLET + SECUENCIA + HU</option>
       <option value="LIVERPOOL">Liverpool · prevalidación UPC + HU + cierre de tienda</option>
     </select>
     <div id="dProfileNote" class="note" style="margin-top:6px">Auto detectar: Inventix reconoce el formato de la distribución.</div>
@@ -505,7 +505,7 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
       <p class="note" id="ixReleaseWarning"></p>
     </div>
     <input id="dImportFile" type="file" accept=".xlsx,.xls,.csv,text/csv,.txt,text/plain" style="display:none">
-    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU · SECUENCIA · UPC · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU (secuencia) · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). En Office Max el archivo ya trae la relación SKU→UPC y Verify avanza automáticamente a la siguiente tienda cuando termina todas sus partidas. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
+    <div class="note" style="margin-top:8px"><b>Genérico:</b> OC · DESTINO/TIENDA · UPC/SKU · DESCRIPCION · CANTIDAD · ETIQUETA MASTER. <b>Office Depot:</b> ORDER_NO · LOC_ID · SKU · SECUENCIA · UPC · CANT/MAX_CANT y marcadores BLOQUE. <b>Office Max:</b> PALLET · NUM_ORD · TIENDA · UPC · SKU · SECUENCIA · PIEZAS_ORDENADAS/PIEZAS_AGENDADAS. Liverpool acepta también detalle por tienda + matriz HU horizontal (HU fila siguiente a TOTAL; peso separado). OfficeMax requiere validar la HU física al terminar cada tienda. El libro puede traer varias hojas: Inventix busca la hoja compatible.</div>
     <label>OC / destino importado</label>
     <select id="dImportedGroup"><option value="">Sin archivo cargado</option></select>
     <div id="dImportStatus" class="note" style="margin-top:6px"></div>
@@ -562,12 +562,18 @@ body.ix-reading .ix-scan-launch[aria-pressed="true"]{background:#0d4d54;border:1
   </div>
 
   <div id="odQuick" style="margin:10px 0;padding:13px;border:1px solid #326799;border-radius:12px;background:#102640">
-    <div style="font-weight:900;color:#ffca61;margin-bottom:9px">OFFICE DEPOT · HULK</div>
+    <div style="font-weight:900;color:#ffca61;margin-bottom:9px">HULK · OFFICEMAX / OFFICE DEPOT</div>
     <input type="file" id="odQuickFile" hidden accept=".xlsx,.xls">
     <button type="button" class="btn secondary" id="odQuickExcel" style="width:100%">1. Importar Excel de la OC</button>
     <button type="button" id="odPdfBtn" class="btn primary" style="width:100%;margin-top:8px;white-space:normal">2. Cargar PDF y cruzar HU</button>
+    <button type="button" id="maxReuse" class="btn secondary" style="display:none;width:100%;margin-top:8px;white-space:normal">Usar último PDF convertido</button>
     <input type="file" id="odPdfFile" accept=".pdf,application/pdf" hidden>
-    <div class="note" role="status" id="odPdfStatus" style="margin-top:7px">HULK · Selecciona la OC del Excel y carga ReporteEtiquetas.</div>
+    <div class="note" role="status" id="odPdfStatus" style="margin-top:7px">OfficeMax acepta el PDF original o el unitario de Inventix LABEL (102 × 34 mm). Carga una OC a la vez.</div>
+  </div>
+  <div id="odRepair" hidden style="margin:12px 0;padding:12px;background:#432e18;border-radius:12px">
+    <strong>Office Depot · Revisar bloques</strong>
+    <p id="odRepairInfo">Hay tiendas en otro bloque. Exporta el respaldo JSON desde Inicio antes de corregir.</p>
+    <button type="button" id="odRepairBtn" class="btn primary">Corregir bloques y conservar avance</button>
   </div>
   <div id="odSeqBox" class="card" hidden>
     <label for="odSeqFile" style="font-size:15px;color:#ffca76">Vincular SECUENCIA · Office Depot</label>
@@ -1958,14 +1964,62 @@ function distributionHeaderIndex(headers, aliases){
   return -1;
 }
 function inferOfficeDepotBlock(store){
-  const n=parseInt(idText(store),10);
-  if(!Number.isFinite(n))return '';
-  if(n>=500)return 5;
-  if(n>=400)return 4;
-  if(n>=300)return 3;
-  if(n>=200)return 2;
-  return 1;
+  const raw=String(store??'').trim(),n=Number(raw);
+  if(!/^\d+$/.test(raw)||n<1||n>599)return '';
+  return Math.max(1,Math.floor(n/100));
 }
+function depotNeedsBlocks(d){
+ return isOfficeDepotProfile(d?.profile)&&d.rows?.some(r=>Number(r.block)!==inferOfficeDepotBlock(r.store));
+}
+function repairDepotBlocks(input){
+ const next=JSON.parse(JSON.stringify(input)),active=next.activeDistribution,imp=next.distributionImport;
+ const target=active||imp;
+ if(!depotNeedsBlocks(target))throw Error('Sin diferencias en bloques.');
+ if(active?.blockClosures?.length)throw Error('Hay tarimas cerradas. Revisa el respaldo y los cierres antes de corregir.');
+ function assign(r){
+   const b=inferOfficeDepotBlock(r.store);
+   if(!b)throw Error('Tienda fuera de rango: '+r.store);
+   if(Number(r.block)!==b)r.originalBlock=r.block;
+   r.block=b;
+ }
+ const scope=r=>!active||String(r.oc)===String(active.oc);
+ if(isOfficeDepotProfile(imp?.profile))imp.rows.filter(scope).forEach(assign);
+ if(!active)return next;
+ const d=active;
+ d.rows.forEach(assign);
+ // Mantener índices de escaneos y deshacer. No reordenar sesiones iniciadas.
+ if(d.rows.some((r,i)=>i&&d.rows[i-1].block>r.block))throw Error('El orden de captura requiere revisión. No se aplicaron cambios.');
+ const byStore=new Map(d.rows.map(r=>[idText(r.store),r.block]));
+ for(const x of [...(d.scans||[]),...(d.boxClosures||[]),...(d.events||[])]){
+   if(byStore.has(idText(x.store)))assign(x);
+ }
+ if(d.officeGate?.type==='BOX')assign(d.officeGate);
+ else{
+   d.officeGate=null;
+   for(const b of new Set(d.rows.map(r=>r.block))){
+     if(triggerOfficeDepotBlockGateIfReady(d,b))break;
+     if(d.rows.some(r=>r.block===b&&r.done<r.expected))break;
+   }
+ }
+ d.events=d.events||[];
+ d.events.push({type:'CORRECCION_BLOQUES',time:nowISO(),detail:'Bloques por tienda. Se conservaron '+(d.boxClosures||[]).length+' cajas y '+(d.scans||[]).length+' lecturas.',user:d.user,employeeNo:d.employeeNo});
+ return next;
+}
+document.getElementById('odRepairBtn').onclick=()=>{
+ const info=document.getElementById('odRepairInfo');
+ try{
+   if(ixCamera?.active())throw Error('Cierra la cámara para corregir.');
+   const stored=localStorage.getItem(STORAGE_KEY);
+   const next=repairDepotBlocks(state);
+   const d=next.activeDistribution||next.distributionImport;
+   const msg=[...new Set(d.rows.map(r=>r.block))].sort().map(b=>'B'+b+' · '+d.rows.filter(r=>r.block===b).reduce((a,r)=>a+Number(r.expected??r.qty),0)+' pzas').join(' / ');
+   if(!confirm(msg+'\n¿Corregir bloques por tienda y conservar las lecturas y cajas cerradas?'))return;
+   if(localStorage.getItem(STORAGE_KEY)!==stored)throw Error('La sesión cambió. Vuelve a abrir Inventix.');
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(next));state=next;
+   restoreDistributionUI();toast('Bloques corregidos. Avance conservado.');
+ }catch(e){info.textContent=e.message}
+};
+
 function parseOfficeMaxAOA(aoa,sheetName){
   if(!aoa||aoa.length<2)return null;
   const headers=(aoa[0]||[]).map(normHeader);
@@ -2059,13 +2113,14 @@ function parseOfficeDepotAOA(aoa,sheetName){
     const line=aoa[r]||[];
     const loc=idText(line[iStore]);
     const blockMatch=loc.match(/^BLOQUE\s*(\d+)/i);
-    if(blockMatch){block=Number(blockMatch[1]);continue;}
+    if(blockMatch)continue;
     const oc=idText(line[iOC]),store=idText(line[iStore]),skuSeq=idText(line[iSku]);
     const upc=iUpc>=0?idText(line[iUpc]):'';
     const q=qty(iQty>=0?line[iQty]:line[iMax]);
     const maxQty=qty(iMax>=0?line[iMax]:q);
     if(!oc||!store||!skuSeq||q<=0)continue;
-    const rowBlock=block||inferOfficeDepotBlock(store);
+    const rowBlock=inferOfficeDepotBlock(store);
+    if(!rowBlock)throw Error('Office Depot · LOC_ID fuera del rango 1 a 599 en fila '+(r+1));
     rows.push({profile:'OFFICE_DEPOT',oc,store,code:upc,upc,sku:skuSeq,skuSeq,assignedSeq:iSeq<0?'':idText(line[iSeq]),desc:'',qty:q,maxQty,master:iHU>=0?idText(line[iHU]):'',block:rowBlock,sourceRow:r+1,sequence:rows.length+1,sheetName});
   }
   if(iSeq>=0)for(const oc of new Set(rows.map(r=>r.oc)))depotWithSequences(rows.filter(r=>r.oc===oc),rows,oc);
@@ -2252,10 +2307,10 @@ async function readDistributionDataFile(file,depotOnly=false){
   if(depotOnly){
     for(const sheetName of wb.SheetNames){
       const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true});
-      const office=parseOfficeDepotAOA(aoa,sheetName);
+      const office=parseOfficeDepotAOA(aoa,sheetName)||(depotOnly==='OFFICE'&&parseOfficeMaxAOA(aoa,sheetName));
       if(office)return {...office,hash,kind:'EXCEL'};
     }
-    throw Error('Selecciona el Excel de Office Depot con ORDER_NO, LOC_ID, SKU, SECUENCIA, UPC y CANT o MAX_CANT.');
+    throw Error('No se reconoció el Excel. Usa la orden original de OfficeMax o de Office Depot.');
   }
   const liverpool=parseLiverpoolHorizontalWorkbook(wb)||parseLiverpoolWorkbook(wb);
   if(!liverpool && document.getElementById('dProfile')?.value==='LIVERPOOL')throw Error('Liverpool: no se encontró DETALLE DISTRIBUCION con encabezados OC, NUM TIENDA, SKU, UPC, PIEZAS y RFID/HU. No se usó el importador genérico.');
@@ -2517,7 +2572,7 @@ function autoCloseOfficeMaxStore(d,row){
   if(!officeMaxStoreComplete(d,row.store)||officeMaxStoreClosed(d,row.store))return;
   const t=officeMaxStoreTotals(d,row.store);d.boxClosures=d.boxClosures||[];
   const hu=idText(row.master);
-  if(!hu&&['4500093263','4500092576'].includes(idText(d.oc))){d.officeHUPending={store:row.store,pallet:row.pallet,expected:'',qty:t.expected,missing:true};return;}
+  if(!hu){d.officeHUPending={store:row.store,pallet:row.pallet,expected:'',qty:t.expected,missing:true};return;}
   if(hu){d.officeHUPending={store:row.store,block:null,pallet:row.pallet,expected:hu,qty:t.expected};return;}
   d.boxClosures.push({time:nowISO(),pallet:row.pallet,store:row.store,expectedQty:t.expected,parts:t.parts,status:'OK',validation:'AUTO · TIENDA COMPLETA POR UPC/CANTIDAD (SIN HU DISPONIBLE EN SESIÓN)',user:d.user,employeeNo:d.employeeNo});
 }
@@ -2908,9 +2963,12 @@ function fillDistributionGroup(key){
     dExpected.value=g.rows.map(r=>`HU ${r.master} · TIENDA ${r.store} · POS ${r.skuSeq} · UPC ${r.upc} · ${r.qty}`).join('\n');
     dImportStatus.textContent=`Liverpool · ${g.storeCount} tiendas · ${g.pieces} piezas · ${new Set(g.rows.map(r=>r.master)).size} HU · ${new Set(g.rows.map(r=>r.upc)).size} UPC · CUBIX según reglas`;
   }else if(isOfficeMaxProfile(g.profile)){
-    dProfile.value='OFFICE_MAX';dStore.value='POR TIENDAS';dMasterExpected.value='';
+    dProfile.value='OFFICE_MAX';dStore.value='POR TIENDAS';
+    const maxStatus=document.getElementById('odPdfStatus');
+    maxStatus.style.color='#a5efd8';
+    maxStatus.textContent='OfficeMax · OC '+g.oc+' · '+g.storeCount+' tiendas · '+g.pieces+' piezas · '+(maxHUReady(g.rows)?'HU vinculadas':'Carga el PDF original o el unitario 102 × 34 mm.');dMasterExpected.value='';
     const preview=officeMaxExecutionRows(g.rows);
-    dExpected.value=preview.map(r=>`PALLET ${r.pallet} · TIENDA ${r.store} · SKU SEQ ${r.skuSeq} · UPC ${r.code} · ${r.expected} pza${r.expected===1?'':'s'}`).join('\n');
+    dExpected.value=preview.map(r=>`PALLET ${r.pallet} · TIENDA ${r.store} · SECUENCIA ${r.skuSeq} · UPC ${r.code} · ${r.expected} pza${r.expected===1?'':'s'}`).join('\n');
     dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'} · hoja ${state.distributionImport.sheetName||''} · OC ${g.oc} · ${g.storeCount} tiendas · ${g.pieces} piezas · SKU secuencia y UPC listos en archivo`;
   }else{
     dProfile.value=state.distributionImport?.profile||'GENERIC';dStore.value=g.store;dMasterExpected.value=g.master;
@@ -2925,7 +2983,7 @@ function updateDistributionProfileUI(){
   if(dProfileNote)dProfileNote.textContent=office
     ? 'Office Depot: ejecución obligatoria de abajo hacia arriba. Las partidas de la misma tienda se agrupan en una sola sesión; SECUENCIA indica la posición del artículo (1, 2, 3…); el producto se valida por UPC. Al completar la tienda, Verify obliga a CERRAR CAJA y validar visualmente Máster = Tienda + Cantidad. Al terminar el bloque, obliga a CERRAR TARIMA antes de liberar el siguiente.'
     : officeMax
-      ? 'Office Max: el archivo ya contiene PALLET, tienda, SKU secuencia, UPC y cantidad. Verify muestra el SKU SEQ grande, valida UPC/cantidad y al completar una tienda brinca automáticamente a la siguiente del archivo.'
+      ? 'OfficeMax · Cruza el Excel con el PDF por orden y tienda. Valida las piezas y escanea la HU para avanzar.'
       : 'Genérico: valida UPC/SKU contra OC/destino y cierra con Etiqueta Master cuando aplica.';
   if(liverpool&&dProfileNote)dProfileNote.textContent='Liverpool: 5 UPC prevalidables, HU por determinante, 5 posiciones en orden oficial y cierre obligatorio de tienda.';
   if(dMasterPrepareWrap)dMasterPrepareWrap.style.display=guided?'none':'';
@@ -2953,11 +3011,11 @@ function restoreDistributionUI(){
       dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'} · OFFICE DEPOT · hoja ${state.distributionImport.sheetName||''} · ${distRows().length} renglones · ${stores.size} tiendas · ${distRows().reduce((a,r)=>a+Number(r.qty||0),0)} piezas · bloques ${blocks.join(' → ')}`;
     }else if(isOfficeMaxProfile(state.distributionImport?.profile)){
       const stores=new Set(distRows().map(r=>r.store)),seqs=[...new Set(distRows().map(r=>idText(r.skuSeq||r.sku)).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
-      dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'} · OFFICE MAX · hoja ${state.distributionImport.sheetName||''} · ${distRows().length} renglones · ${stores.size} tiendas · ${distRows().reduce((a,r)=>a+Number(r.qty||0),0)} piezas · SKU SEQ ${seqs.join(', ')}`;
+      dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'} · OFFICE MAX · hoja ${state.distributionImport.sheetName||''} · ${distRows().length} renglones · ${stores.size} tiendas · ${distRows().reduce((a,r)=>a+Number(r.qty||0),0)} piezas · SECUENCIA ${seqs.join(', ')}`;
     }else dImportStatus.textContent=`${state.distributionImport.sourceName||'Archivo'}: ${distRows().length} renglones · ${groups.length} OC/Master · ${distRows().reduce((a,r)=>a+Number(r.qty||0),0)} piezas`;
   }
   if(dProfile){dProfile.value=state.distributionImport?.profile||'AUTO';}
-  if(isOfficeDepotProfile(state.distributionImport?.profile)){
+  if(isOfficeDepotProfile(state.distributionImport?.profile)||isOfficeMaxProfile(state.distributionImport?.profile)){
     const chosen=state.activeDistribution?groups.find(g=>String(g.oc)===String(state.activeDistribution.oc)):groups.length===1?groups[0]:null;
     if(chosen){
       dImportedGroup.value=chosen.key;
@@ -2969,7 +3027,7 @@ function restoreDistributionUI(){
 }
 document.getElementById('odQuickFile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
-  try{await importDistributionFile(file,true)}
+  try{await importDistributionFile(file,"OFFICE")}
   catch(err){document.getElementById('odPdfStatus').textContent=err.message;toast(err.message,true)}
 };
 async function importDistributionFile(file,depotOnly=false){
@@ -3012,7 +3070,7 @@ async function importDistributionFile(file,depotOnly=false){
     toast(`Office Depot cargado · ${new Set(rows.map(r=>r.store)).size} tiendas · ${rows.reduce((a,r)=>a+r.qty,0)} piezas · ${missingRows?'UPC pendientes de mapear':'UPC listos'}`);renderOfficeDepotMapPanel();
   }else if(isOfficeMaxProfile(data.profile)){
     const seqs=[...new Set(rows.map(r=>idText(r.skuSeq||r.sku)).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
-    toast(`Office Max cargado · ${new Set(rows.map(r=>r.store)).size} tiendas · ${rows.reduce((a,r)=>a+r.qty,0)} piezas · SKU SEQ ${seqs.join(', ')}`);
+    toast(`Office Max cargado · ${new Set(rows.map(r=>r.store)).size} tiendas · ${rows.reduce((a,r)=>a+r.qty,0)} piezas · SECUENCIA ${seqs.join(', ')}`);
   }else toast(`Distribution cargado: ${distGroups().length} OC/Master · ${rows.reduce((a,r)=>a+r.qty,0)} piezas`);
 }
 function distEmployee(){
@@ -3105,13 +3163,10 @@ function startDistribution(){
     const selected=distGroups().find(g=>g.key===dImportedGroup.value) || distGroups().find(g=>isOfficeMaxProfile(g.profile)&&idText(g.oc)===idText(dOC.value));
     if(!selected)return toast('Office Max requiere seleccionar la OC importada',true);
     if(selected.rows.some(r=>!officeValidAssignedSeq(r)))return toast('⛔ SECUENCIA oficial faltante. Carga el Excel con columna SECUENCIA; SKU no es secuencia.',true);
-    if(['4500093263','4500092576'].includes(idText(selected.oc))){
-      const badHU=selected.rows.filter(r=>!idText(r.master));
-      if(badHU.length)return toast('HU OBLIGATORIA: '+badHU.length+' partidas sin HU. Reimporta el Excel con columna HU en valores.',true);
-    }
+    if(!maxHUReady(selected.rows))return toast('OfficeMax · Carga el PDF de la OC o un Excel con una HU única por tienda.',true);
     const rows=officeMaxExecutionRows(selected.rows);
-    state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_MAX',oc:idText(selected.oc),store:'POR TIENDAS',masterExpected:'',rows,scans:[],boxClosures:[],variants:[],startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'FILE_ORDER_AUTO_STORE_ADVANCE',validationMode:'SKU_SEQUENCE_PLUS_UPC_QTY'};
-    save();renderDistribution();toast('Office Max iniciado · SKU SEQ visible · salto automático de tienda');ixFocusScan('dScanCode',80);return;
+    state.activeDistribution={...employee,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),profile:'OFFICE_MAX',oc:idText(selected.oc),store:'POR TIENDAS',masterExpected:'',rows,scans:[],boxClosures:[],variants:[],startedAt:nowISO(),closedAt:null,status:'ABIERTA',sequenceMode:'FILE_ORDER_AUTO_STORE_ADVANCE',validationMode:'SECUENCIA + UPC + CANTIDAD + HU',hulkPdf:state.distributionImport?.hulkPdf?.[selected.oc]||null};
+    save();renderDistribution();toast('OfficeMax · Valida UPC y escanea la HU de cada tienda');ixFocusScan('dScanCode',80);return;
   }
   const rows=parseDistExpected(dExpected.value),oc=idText(dOC.value),store=String(dStore.value||'').trim().toUpperCase();
   if(!oc)return toast('Ingresa o selecciona la OC',true);if(!store)return toast('Ingresa o selecciona la tienda / destino',true);if(!rows.length)return toast('No hay UPC/SKU esperados para esta distribución',true);
@@ -3191,15 +3246,16 @@ function confirmOfficeMaxUPC(input){
   if(upc===idText(expected.code)){
     expected.done=Number(expected.done||0)+1;const st=officeMaxStoreTotals(d,expected.store);
     if(Number(expected.done)>=Number(expected.expected)){
-      if(st.pending===0){autoCloseOfficeMaxStore(d,expected);const upcoming=nextOfficeMaxRow(d);message=upcoming?`TIENDA ${expected.store} COMPLETA · ${st.done}/${st.expected} · SIGUIENTE TIENDA ${upcoming.row.store} · SKU SEQ ${upcoming.row.skuSeq} · ${upcoming.row.expected} pza${upcoming.row.expected===1?'':'s'}`:`TIENDA ${expected.store} COMPLETA · ${st.done}/${st.expected} · TODAS LAS TIENDAS COMPLETAS`;}
-      else{const nr=nextOfficeMaxRow(d)?.row;message=nr&&String(nr.store).toUpperCase()===String(expected.store).toUpperCase()?`PARTIDA COMPLETA · MISMA TIENDA ${expected.store} · SIGUE SKU SEQ ${nr.skuSeq} · ${nr.expected} pza${nr.expected===1?'':'s'}`:`PARTIDA COMPLETA · TIENDA ${expected.store}`;}
-    }else message=`CORRECTO · PALLET ${expected.pallet||''} · TIENDA ${expected.store} · SKU SEQ ${expected.skuSeq} · ${expected.done}/${expected.expected}`;
+      if(st.pending===0){autoCloseOfficeMaxStore(d,expected);const upcoming=nextOfficeMaxRow(d);message=upcoming?`TIENDA ${expected.store} COMPLETA · ${st.done}/${st.expected} · SIGUIENTE TIENDA ${upcoming.row.store} · SECUENCIA ${upcoming.row.skuSeq} · ${upcoming.row.expected} pza${upcoming.row.expected===1?'':'s'}`:`TIENDA ${expected.store} COMPLETA · ${st.done}/${st.expected} · TODAS LAS TIENDAS COMPLETAS`;}
+      else{const nr=nextOfficeMaxRow(d)?.row;message=nr&&String(nr.store).toUpperCase()===String(expected.store).toUpperCase()?`PARTIDA COMPLETA · MISMA TIENDA ${expected.store} · SIGUE SECUENCIA ${nr.skuSeq} · ${nr.expected} pza${nr.expected===1?'':'s'}`:`PARTIDA COMPLETA · TIENDA ${expected.store}`;}
+    }else message=`CORRECTO · PALLET ${expected.pallet||''} · TIENDA ${expected.store} · SECUENCIA ${expected.skuSeq} · ${expected.done}/${expected.expected}`;
   }else{
     const completed=(d.rows||[]).find(r=>idText(r.code)===upc&&Number(r.done||0)>=Number(r.expected||0)),other=(d.rows||[]).find(r=>idText(r.code)===upc&&Number(r.done||0)<Number(r.expected||0));
     if(completed){result='REVISA';message=`REVISA · posible 2° escaneo · UPC ${upc} ya quedó completo en TIENDA ${completed.store} · SKU ${completed.skuSeq}. Esperado ahora: TIENDA ${expected.store} · SKU ${expected.skuSeq}`;}
-    else if(other){const sameStore=String(other.store).toUpperCase()===String(expected.store).toUpperCase();result='FUERA DE SECUENCIA';message=sameStore?`FUERA DE SECUENCIA · MISMA TIENDA ${expected.store}, corresponde a SKU SEQ ${other.skuSeq}. Esperado: SKU SEQ ${expected.skuSeq} · UPC ${expected.code}`:`FUERA DE SECUENCIA · UPC ${upc} corresponde a TIENDA ${other.store} · SKU ${other.skuSeq}. Esperado: TIENDA ${expected.store} · SKU ${expected.skuSeq}`;}
+    else if(other){const sameStore=String(other.store).toUpperCase()===String(expected.store).toUpperCase();result='FUERA DE SECUENCIA';message=sameStore?`FUERA DE SECUENCIA · MISMA TIENDA ${expected.store}, corresponde a SECUENCIA ${other.skuSeq}. Esperado: SECUENCIA ${expected.skuSeq} · UPC ${expected.code}`:`FUERA DE SECUENCIA · UPC ${upc} corresponde a TIENDA ${other.store} · SKU ${other.skuSeq}. Esperado: TIENDA ${expected.store} · SKU ${expected.skuSeq}`;}
     else{result='UPC NO SOLICITADO';message=`UPC NO SOLICITADO · ${upc} no pertenece a la OC ${d.oc}. Esperado: TIENDA ${expected.store} · SKU ${expected.skuSeq}`;}
   }
+  if(result==='CORRECTO'&&d.officeHUPending)message='TIENDA '+expected.store+' · Escanea la HU para cerrar.';
   d.scans=d.scans||[];d.scans.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),time:nowISO(),profile:'OFFICE_MAX',oc:d.oc,pallet:expected.pallet||'',store:expected.store,expectedStore:expected.store,skuSeq:expected.skuSeq||'',upc,expectedUpc:expected.code,rowIndex:next.index,result,message,...employee});
   dScanCode.value='';save();renderDistribution();setDistBanner(result,message);toast(message,result!=='CORRECTO');ixFocusScan('dScanCode',70);
 }
@@ -3492,7 +3548,8 @@ document.getElementById('ixRelease').onclick=()=>{
 };
 function renderDistribution(){
   const odActive=state.activeDistribution;
-  document.getElementById('odQuick').hidden=!!odActive&&(!isOfficeDepotProfile(odActive.profile)||odActive.boxClosures?.length>0||odActive.rows?.every(r=>r.master));
+  document.getElementById('odRepair').hidden=!depotNeedsBlocks(odActive||state.distributionImport);
+  document.getElementById('odQuick').hidden=!!odActive&&(!(isOfficeDepotProfile(odActive.profile)||isOfficeMaxProfile(odActive.profile))||odActive.boxClosures?.length>0||odActive.rows?.every(r=>r.master));
   document.getElementById('odQuickExcel').hidden=!!odActive;
   const seqBox=document.getElementById('odSeqBox');
   const seqProfile=state.activeDistribution||state.distributionImport;
@@ -3591,14 +3648,14 @@ function renderDistribution(){
           <span style="font-size:32px;font-weight:900;color:#F5A623">${Number(next.row.expected||0)-Number(next.row.done||0)} PIEZAS</span><br>
           <span style="font-size:25px;font-weight:900">SECUENCIA ${escapeHtml(officeValidAssignedSeq(next.row)?next.row.assignedSeq:'NO DISPONIBLE')} · POSICIÓN ${pi.part}/${pi.parts}</span><br>
           SKU ${escapeHtml(next.row.sku||'—')} · PALLET ${escapeHtml(next.row.pallet||'')}<br>
-          UPC esperado ${escapeHtml(next.row.code)} · tienda acumulada ${st.done}/${st.expected}<br><span class="note">Al completar todas las partidas de la tienda, Verify registra el cierre y brinca automáticamente a la siguiente.</span>`;
+          UPC esperado ${escapeHtml(next.row.code)} · tienda acumulada ${st.done}/${st.expected}<br><span class="note">Al completar la tienda, escanea su HU para continuar.</span>`;
       }else dOfficeNext.innerHTML='<b style="color:#1A9A54">TODAS LAS TIENDAS COMPLETAS · LISTO PARA CIERRE FINAL</b>';
     }
     renderOfficeUnifiedScreen(d,dOfficeNext?.innerHTML||'');
     renderOfficeMaxHUGate(d);
     dOk.textContent=t.done;dPending.textContent=t.pending;dIncidents.textContent=t.incidents;
     const pending=(d.rows||[]).map((r,i)=>({...r,_i:i})).filter(r=>r.done<r.expected).slice(0,10),completed=(d.rows||[]).filter(r=>r.done>=r.expected).length;
-    dRows.innerHTML=`<div class="note">Renglones completos: ${completed}/${d.rows.length}. Próximos 10 en orden del archivo:</div>`+pending.map((r,i)=>{const pi=officeMaxPartInfo(d,d.rows[r._i]);return `<div class="row ${i===0?'verify':''}"><b>PALLET ${escapeHtml(r.pallet||'')} · TIENDA ${escapeHtml(r.store)}</b> <span class="badge">${r.done}/${r.expected}</span><div class="meta">SKU SEQ ${escapeHtml(r.skuSeq||'')} · UPC ${escapeHtml(r.code)} · partida ${pi.part}/${pi.parts} · orden ${r.sequence||r._i+1}</div></div>`;}).join('');
+    dRows.innerHTML=`<div class="note">Renglones completos: ${completed}/${d.rows.length}. Próximos 10 en orden del archivo:</div>`+pending.map((r,i)=>{const pi=officeMaxPartInfo(d,d.rows[r._i]);return `<div class="row ${i===0?'verify':''}"><b>PALLET ${escapeHtml(r.pallet||'')} · TIENDA ${escapeHtml(r.store)}</b> <span class="badge">${r.done}/${r.expected}</span><div class="meta">SECUENCIA ${escapeHtml(r.skuSeq||'')} · UPC ${escapeHtml(r.code)} · partida ${pi.part}/${pi.parts} · orden ${r.sequence||r._i+1}</div></div>`;}).join('');
     renderOfficeDepotGate();const last=(d.scans||[])[d.scans.length-1];if(last)setDistBanner(last.result,last.message);else setDistBanner('','LISTO · OFFICE MAX');return;
   }
   if(dOfficeNext)dOfficeNext.style.display='none';
@@ -3664,7 +3721,7 @@ async function exportDistributionExcel(selectedDistribution=null){
     });
 
     // Relevos, pausas, reanudaciones y prevalidaciones auditables.
-    (d.events||[]).forEach(x=>execution.push([x.time||'',x.type||'EVENTO',d.oc,'',x.store||'', '',x.code||'',x.expected||'', '', '',x.result||'OK',x.reason||x.detail||((x.fromUser||'')+' → '+(x.toUser||'')),x.user||'',x.employeeNo||'']));
+    (d.events||[]).forEach(x=>execution.push([x.time||'',x.type||'EVENTO',d.oc,x.block||'',x.store||'', '',x.code||'',x.expected||'', '', '',x.result||'OK',x.reason||x.detail||((x.fromUser||'')+' → '+(x.toUser||'')),x.user||'',x.employeeNo||'']));
     // Eventos de escaneo.
     (d.scans||[]).forEach(x=>{
       execution.push([
@@ -3716,7 +3773,7 @@ async function exportDistributionExcel(selectedDistribution=null){
 
   if(base.length===1&&all.length===0)return toast('No hay datos de Distribution para exportar',true);
 
-  if(isOfficeDepotProfile(dSelected.profile)){
+  if(isOfficeDepotProfile(dSelected.profile)||isOfficeMaxProfile(dSelected.profile)){
     base[0][4]='SECUENCIA';base[0].push('SKU','HU');
     resumenMc[1][3]='SECUENCIA';resumenMc[1][9]='SKU';resumenMc[1][10]='HU';
     dSelected.rows.forEach((r,i)=>{
@@ -3726,7 +3783,9 @@ async function exportDistributionExcel(selectedDistribution=null){
     });
     execution[0][5]='SECUENCIA';
     let j=0;
+    const blockMap=new Map(dSelected.rows.map(r=>[idText(r.store),r.block||r.pallet]));
     for(const line of execution.slice(1)){
+      if(!line[3]&&line[4])line[3]=blockMap.get(idText(line[4]))||'';
       if(line[1]==='ESCANEO'){
         const scan=dSelected.scans[j++];
         line[5]=scan?.assignedSeq||dSelected.rows[scan?.rowIndex]?.assignedSeq||'';
@@ -3753,7 +3812,7 @@ async function exportDistributionExcel(selectedDistribution=null){
   await downloadWorkbook('INVENTIX_'+safeProfile+'_OC_'+safeOC+'_'+dateTag()+'.xlsx',[
     {name:'BASE',rows:base,textColumns:['FOLIO_PEDIDO','TIENDA_DESTINO','SKU_SECUENCIA','UPC','SKU','HU'],widths:[20,18,10,18,15,24,34,18,16,18,22]},
     {name:'ESCANEO_EJECUCION',rows:execution,textColumns:['FOLIO_PEDIDO','TIENDA','SKU_SECUENCIA','UPC_LEIDO','UPC_ESPERADO'],widths:[22,18,18,10,16,15,24,24,12,12,20,58,18]},
-    {name:'RESUMEN_MC',rows:resumenMc,textColumns:['FOLIO_PEDIDO','TIENDA','SKU_SECUENCIA','UPC'],widths:[18,12,16,15,24,16,16,14,18,28,18]}
+    {name:'RESUMEN_MC',rows:resumenMc,textColumns:['FOLIO_PEDIDO','TIENDA','SKU_SECUENCIA','SECUENCIA','UPC','SKU','HU'],widths:[18,12,16,15,24,16,16,14,18,28,18]}
   ]);
 }
 
@@ -4033,48 +4092,168 @@ function hulkMatchDepot(rows,oc,labels){
   if(!mapped.length)throw Error('Sin partidas para cruzar.');
   return mapped;
 }
+// OfficeMax, etiquetas originales de dos columnas. Cada grupo de texto
+// empieza con Tienda y termina con ID Caja. El orden de las páginas es libre.
+function hulkReadMax(bytes){
+ const raw=new TextDecoder('latin1').decode(bytes);
+ const fail=()=>{throw Error('Usa el PDF original de etiquetas OfficeMax con tienda, HU, OC, Cajas e ID Caja.')};
+ if(!raw.startsWith('%PDF-')||/\/Encrypt\b/.test(raw)||!raw.trimEnd().endsWith('%%EOF'))fail();
+ const pages=[...raw.matchAll(/\/Contents\s+(\d+)\s+0\s+R\b/g)];
+ if(!pages.length||pages.length!==(raw.match(/\/Type\s*\/Page\b/g)||[]).length)fail();
+ const streams=new Map();
+ for(const m of raw.matchAll(/\b(\d+)\s+0\s+obj\s*<<\s*\/Length\s+(\d+)\s*>>\s*stream\r?\n/g)){
+   const start=m.index+m[0].length,end=start+Number(m[2]);
+   if(streams.has(m[1])||!/^\r?\nendstream/.test(raw.slice(end,end+14)))fail();
+   streams.set(m[1],raw.slice(start,end));
+ }
+ const labels=[];
+ for(const page of pages){
+   const body=streams.get(page[1]);if(!body)fail();
+   labels.push(...parseMaxLabelText(body,fail));
+ }
+ return labels;
+}
+function parseMaxLabelText(body,fail){
+ const labels=[];
+   const fields=[...body.matchAll(/\(([^()\r\n]*)\)\s*Tj\b/g)].map(m=>m[1].trim());
+   let item=null;
+   const before=labels.length;
+   for(const value of fields){
+     if(/^Tienda\s*:/i.test(value)){if(item)fail();item={};}
+     const rules=[['store',/^Tienda:\s*(T\d+)$/i],['hu',/^(\d{17})$/],['oc',/^OC:\s*(\d+)$/i],['qty',/^Cajas:\s*(\d+)$/i],['pallet',/^ID\s*Caja:\s*(\d+)$/i]];
+     for(const [key,pattern] of rules){
+       const m=value.match(pattern);if(!m)continue;
+       if(!item||item[key])fail();
+       item[key]=m[1].toUpperCase();
+       if(key==='pallet'){
+         if(!item.oc||!item.hu||!item.store||!Number(item.qty))fail();
+         if(Number(item.hu.slice(5,9))!==Number(item.store.slice(1)))throw Error('HU y tienda no coinciden en '+item.store);
+         labels.push(item);item=null;
+       }
+     }
+   }
+   if(item||before===labels.length||labels.length-before!==(body.match(/\(Tienda\s*:/gi)||[]).length)fail();
+ return labels;
+}
+// Inventix LABEL usa un Form XObject por etiqueta. Cada Form conserva texto
+// de la hoja carta completa. La BBox delimita la única etiqueta impresa.
+async function hulkReadOfficeMax(bytes,progress){
+ if(new TextDecoder('latin1').decode(bytes.subarray(0,256)).includes('/MediaBox [0 0 612. 792.]'))return hulkReadMax(bytes);
+ const lib=await loadPdfLib();
+ const doc=await lib.PDFDocument.load(bytes,{updateMetadata:false});
+ const key=name=>lib.PDFName.of(name);
+ const labels=[],pages=doc.getPages();
+ if(!pages.length||pages.length>1500)throw Error('Revisa el número de etiquetas OfficeMax.');
+ for(const [i,page] of pages.entries()){
+   const fail=()=>{throw Error('Página '+(i+1)+' sin etiqueta unitaria válida. Usa el PDF de Inventix LABEL de 102 × 34 mm o el original OfficeMax.')};
+   if(Math.abs(page.getWidth()-102*72/25.4)>1||Math.abs(page.getHeight()-34*72/25.4)>1)fail();
+   const objects=page.node.Resources()?.lookup(key('XObject'));
+   if(!objects||objects.keys().length!==1)fail();
+   const form=objects.lookup(objects.keys()[0]);
+   const box=form.dict.lookup(key('BBox'))?.asArray().map(v=>v.asNumber());
+   if(!box||box.length!==4||box[2]-box[0]!==270||box[3]-box[1]!==90||form.dict.lookup(key('Subtype')).toString()!=='/Form')fail();
+   const body=new TextDecoder('latin1').decode(lib.decodePDFRawStream(form).decode());
+   const all=[...body.matchAll(/([\d.]+)\s+([\d.]+)\s+Td\s*\(([^()\r\n]*)\)\s*Tj\b/g)];
+   const visible=all.filter(m=>Number(m[1])>=box[0]&&Number(m[1])<box[2]&&Number(m[2])>=box[1]&&Number(m[2])<box[3]);
+   const one=parseMaxLabelText(visible.map(m=>'('+m[3]+') Tj').join('\n'),fail);
+   if(one.length!==1)fail();
+   labels.push(one[0]);
+   if(i%10===0){progress(i+1,pages.length);await new Promise(resolve=>setTimeout(resolve,0))}
+ }
+ return labels;
+}
+function hulkMatchMax(rows,oc,labels){
+ const stores=new Map(),hus=new Set(),totals=new Map(),seqs=new Map(),skus=new Map();
+ for(const l of labels){
+   if(l.oc!==String(oc))throw Error('PDF de la OC '+l.oc+' · Excel de la OC '+oc+'.');
+   if(stores.has(l.store)||hus.has(l.hu))throw Error('Tienda repetida o HU duplicada en '+l.store+'. Revisa las etiquetas.');
+   stores.set(l.store,l);hus.add(l.hu);
+ }
+ const mapped=rows.map(r=>{
+   const label=stores.get(r.store),qty=Number(r.qty??r.expected);
+   if(!label)throw Error('Falta la etiqueta de '+r.store+'.');
+   if(!r.pallet||Number(label.pallet)!==Number(r.pallet))throw Error(r.store+' · ID Caja '+label.pallet+' no coincide con PALLET '+r.pallet);
+   if(r.master&&String(r.master)!==label.hu)throw Error(r.store+' ya tiene otra HU.');
+   if(!officeValidAssignedSeq(r)||!r.sku||!(r.upc||r.code)||!Number.isSafeInteger(qty)||qty<1)throw Error('Revisa secuencia, UPC, SKU y piezas de '+r.store);
+   const seq=String(r.assignedSeq),sku=String(r.sku);
+   if((seqs.has(seq)&&seqs.get(seq)!==sku)||(skus.has(sku)&&skus.get(sku)!==seq))throw Error('Secuencia ambigua en '+r.store);
+   seqs.set(seq,sku);skus.set(sku,seq);
+   totals.set(r.store,(totals.get(r.store)||0)+qty);
+   return {...r,master:label.hu};
+ });
+ for(const [store,l] of stores){
+   if(!totals.has(store))throw Error('La tienda '+store+' del PDF falta en el Excel.');
+   if(totals.get(store)!==Number(l.qty))throw Error(store+' · Excel '+totals.get(store)+' piezas · PDF '+l.qty+'.');
+ }
+ if(!mapped.length)throw Error('No hay partidas.');
+ return mapped;
+}
+function maxHUReady(rows){
+ const owners=new Map(),stores=new Map();
+ for(const r of rows){
+  const hu=idText(r.master);
+  if(!hu||(owners.has(hu)&&owners.get(hu)!==r.store)||(stores.has(r.store)&&stores.get(r.store)!==hu))return false;
+  owners.set(hu,r.store);stores.set(r.store,hu);
+ }
+ return rows.length>0;
+}
+
+let lastMaxPDF=null;
 (function setupHulkDepot(){
  const get=id=>document.getElementById(id),btn=get('odPdfBtn'),file=get('odPdfFile'),status=get('odPdfStatus');
- const group=()=>{const key=get('dImportedGroup').value;return distGroups().find(g=>isOfficeDepotProfile(g.profile)&&(key?g.key===key:g.oc===state.activeDistribution?.oc))};
+ const group=()=>{const key=get('dImportedGroup').value;return distGroups().find(g=>(isOfficeDepotProfile(g.profile)||isOfficeMaxProfile(g.profile))&&(key?g.key===key:g.oc===state.activeDistribution?.oc))};
  function show(msg,bad=false){status.textContent=msg;status.style.color=bad?'#ffb499':'#a5efd8'}
  function summary(){
    const g=group();
-   show(g?'OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.':'Selecciona la OC de Office Depot después de importar el Excel.');
+   show(g?'OC '+g.oc+' · '+new Set(g.rows.map(r=>r.master).filter(Boolean)).size+' HU para '+g.storeCount+' tiendas.':'Selecciona la OC de OfficeMax u Office Depot después de importar el Excel.');
  }
  get('dImportedGroup').addEventListener('change',summary);
  btn.onclick=()=>{if(!group()){
      const setup=get('dImportBtn').closest('details');if(setup)setup.open=true;
-     show('Importa el Excel de Office Depot y selecciona la OC en Configuración.',true);
+     show('Importa el Excel de OfficeMax u Office Depot y selecciona la OC en Configuración.',true);
      get('dImportedGroup').focus();return;
    }file.click()};
- file.onchange=async()=>{
-   const f=file.files[0];file.value='';if(!f)return;
-   btn.disabled=true;
+ const reuse=get('maxReuse');
+ reuse.onclick=()=>{
+   if(!isOfficeMaxProfile(group()?.profile))return show('Importa y selecciona la OC de OfficeMax primero.',true);
+   return applyPDF(lastMaxPDF);
+ };
+ file.onchange=()=>{const f=file.files[0];file.value='';return applyPDF(f)};
+ async function applyPDF(f){
+   if(!f||btn.disabled)return;
+   btn.disabled=true;reuse.disabled=true;
    try{
      const g=group(),d=state.activeDistribution,imp=state.distributionImport;
-     if(!g)throw Error('Selecciona primero la OC de Office Depot.');
-     if(d&&(!isOfficeDepotProfile(d.profile)||String(d.oc)!==String(g.oc)))throw Error('Hay otra distribución activa. Se conserva sin cambios.');
+     if(!g)throw Error('Selecciona primero la OC.');
+     if(d&&(d.profile!==g.profile||String(d.oc)!==String(g.oc)))throw Error('Hay otra distribución activa. Se conserva sin cambios.');
      if(d?.boxClosures?.length)throw Error('Ya hay cajas cerradas. No se pueden validar retroactivamente.');
-     if(f.size>20000000)throw Error('PDF demasiado grande. Revisa el archivo.');
+     if(f.size>(isOfficeMaxProfile(g.profile)?80000000:20000000))throw Error('PDF demasiado grande. Revisa el archivo.');
      if(ixCamera?.active())throw Error('Cierra la cámara antes de cruzar.');
      const before=JSON.stringify(state),stored=localStorage.getItem(STORAGE_KEY);
      show('HULK · Leyendo etiquetas…');
-     const labels=await hulkReadDepot(new Uint8Array(await f.arrayBuffer()),(n,t)=>show('HULK · '+n+' de '+t+' etiquetas'));
+     const isMax=isOfficeMaxProfile(g.profile);
+     const labels=isMax?await hulkReadOfficeMax(new Uint8Array(await f.arrayBuffer()),(i,n)=>show('OfficeMax · '+i+' de '+n+' etiquetas')):await hulkReadDepot(new Uint8Array(await f.arrayBuffer()),(n,t)=>show('HULK · '+n+' de '+t+' etiquetas'));
      if(before!==JSON.stringify(state)||group()?.key!==g.key||localStorage.getItem(STORAGE_KEY)!==stored||ixCamera?.active())throw Error('La sesión cambió. Vuelve a seleccionar el PDF.');
-     const mapped=hulkMatchDepot(g.rows,g.oc,labels);
-     const activeRows=d?hulkMatchDepot(d.rows,g.oc,labels):null;
-     const proof={oc:g.oc,file:f.name,time:nowISO(),stores:labels.length,pieces:g.pieces};
-     const msg='OC '+g.oc+' · '+labels.length+' HU · '+g.pieces+' piezas · Sin diferencias';
+     const match=isMax?hulkMatchMax:hulkMatchDepot;
+     const mapped=match(g.rows,g.oc,labels);
+     const activeRows=d?match(d.rows,g.oc,labels):null;
+     const proof={profile:g.profile,oc:g.oc,file:f.name,time:nowISO(),stores:labels.length,pieces:g.pieces};
+     const msg=(isMax?'OfficeMax':'Office Depot')+' · OC '+g.oc+' · '+labels.length+' HU · '+g.pieces+' piezas · Sin diferencias';
      if(!confirm(msg+'\n¿Vincular las HU y exigir su escaneo al cerrar cada caja?'))return summary();
      const byRow=new Map(g.rows.map((r,i)=>[r,mapped[i]]));
      const updated={...imp,rows:imp.rows.map(r=>byRow.get(r)||r),hulkPdf:{...imp.hulkPdf,[g.oc]:proof}};
      const active=d?{...d,rows:activeRows,hulkPdf:proof}:d;
+     if(isMax&&active?.officeHUPending){
+       const pending=active.officeHUPending,hu=activeRows.find(r=>r.store===pending.store)?.master;
+       if(!hu||pending.expected&&pending.expected!==hu)throw Error('Revisa la HU pendiente.');
+       active.officeHUPending={...pending,expected:hu,missing:false};
+     }
      localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,distributionImport:updated,activeDistribution:active}));
      state.distributionImport=updated;state.activeDistribution=active;
      show(msg+' · Escaneo de HU obligatorio');renderDistribution();
    }catch(e){show('HULK · '+e.message,true)}
-   finally{btn.disabled=false}
- };
+   finally{btn.disabled=false;reuse.disabled=false}
+ }
 })();
 
 // Inventix LABEL: PDF Janel J-5262 → páginas individuales Zebra, sin subir archivos.
@@ -4098,6 +4277,8 @@ document.getElementById('labelConvertBtn').addEventListener('click',async()=>{
   const file=labelInput.files&&labelInput.files[0];
   if(!file){labelStatus.textContent='⚠️ Selecciona primero el PDF de etiquetas.';return}
   const btn=document.getElementById('labelConvertBtn');btn.disabled=true;
+  const reuse=document.getElementById('maxReuse');
+  lastMaxPDF=null;reuse.style.display='none';
   labelStatus.textContent='Procesando etiquetas localmente…';
   try{
     const {PDFDocument}=await loadPdfLib();
@@ -4108,7 +4289,9 @@ document.getElementById('labelConvertBtn').addEventListener('click',async()=>{
     // Las celdas se leen por filas, izquierda→derecha; la última página puede ser parcial.
     // Contamos celdas con contenido PDF: se exige indicar cuántas etiquetas trae la última hoja.
     const max=pages.length*14;
-    let count=Number(prompt('¿Cuántas etiquetas contiene el PDF en total? (Máximo '+max+'). La última hoja puede estar incompleta.',String(max)));
+    let detected=max;
+    try{detected=hulkReadMax(new Uint8Array(await file.arrayBuffer())).length}catch{}
+    let count=Number(prompt('¿Cuántas etiquetas contiene el PDF en total? (Máximo '+max+'). La última hoja puede estar incompleta.',String(detected)));
     if(!Number.isInteger(count)||count<1||count>max)throw Error('Cantidad de etiquetas inválida.');
     let order=Array.from({length:count},(_,i)=>i);
     if(labelSort.value==='reverse')order.reverse();
@@ -4119,19 +4302,24 @@ document.getElementById('labelConvertBtn').addEventListener('click',async()=>{
     }
     const output=await PDFDocument.create();
     const mm=72/25.4, width=102*mm,height=34*mm;
+    // Copiar los recursos una sola vez para compartir las fuentes entre etiquetas.
+    const shared=await output.copyPages(source,source.getPageIndices());
     // Coordenadas comprobadas para el formato carta Office Max 14 etiquetas.
     for(const i of order){
       const pageIndex=Math.floor(i/14), pos=i%14, row=Math.floor(pos/2),col=pos%2;
       const x0=col===0?30:306, x1=x0+270;
       const y0=53+row*99, y1=y0+90;
-      const sourcePage=pages[pageIndex];
+      const sourcePage=shared[pageIndex];
       const [embedded]=await output.embedPages([sourcePage],[{left:x0,bottom:792-y1,right:x1,top:792-y0}]);
       const target=output.addPage([width,height]);
       target.drawPage(embedded,{x:0,y:0,width,height});
     }
     const bytes=await output.save();
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-    const a=document.createElement('a');a.href=url;a.download='Inventix_OfficeMax_Zebra_102x34mm.pdf';document.body.appendChild(a);a.click();a.remove();
+    const a=document.createElement('a');a.href=url;a.download='Inventix_OfficeMax_'+(file.name.match(/\d{10}/)?.[0]||'Zebra')+'_102x34mm.pdf';lastMaxPDF=new File([bytes],a.download,{type:'application/pdf'});
+    reuse.textContent='OfficeMax · Usar último PDF convertido ('+count+' etiquetas)';
+    reuse.style.display='block';
+    document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     labelStatus.textContent='✅ '+count+' etiquetas preparadas en '+count+' páginas de 102 × 34 mm. Orden: '+(labelSort.options[labelSort.selectedIndex].text)+'. Imprime al 100 %; prueba el lector antes del tiraje.';
   }catch(err){labelStatus.textContent='⚠️ '+(err.message||String(err))}
@@ -4685,6 +4873,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  section.insertBefore(work,section.firstElementChild);section.insertBefore(document.getElementById('odSeqBox'),work);
  const quick=document.getElementById('odQuick');
  section.insertBefore(quick,section.firstElementChild);
+ section.insertBefore(document.getElementById('odRepair'),quick);
  document.getElementById('odQuickExcel').onclick=()=>{
    const config=document.getElementById('dImportBtn').closest('details');
    if(config)config.open=true;
